@@ -1,7 +1,7 @@
-name: Gerar APK
+name: Gerar APK e EXE
 on: [push, workflow_dispatch]
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -12,3 +12,19 @@ jobs:
       - run: gradle assembleRelease
       - uses: actions/upload-artifact@v4
         with: { name: AgendaGamer-apk, path: app/build/outputs/apk/release/*.apk }
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Build EXE
+        working-directory: desktop
+        shell: bash
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          cp ../app/src/main/assets/index.html .
+          npm install
+          npx electron-builder --win --publish never
+      - uses: actions/upload-artifact@v4
+        with: { name: AgendaGamer-windows, path: desktop/dist/*.exe }

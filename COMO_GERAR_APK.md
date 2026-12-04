@@ -14,3 +14,11 @@
 ## Editar o app
 A interface inteira está em app/src/main/assets/index.html.
 Você pode abrir esse arquivo no navegador do PC para testar antes de gerar o APK.
+
+## Versão Windows
+O mesmo workflow gera também o artifact **AgendaGamer-windows**, com:
+- `Agenda Gamer Setup 1.1.0.exe` (instalador)
+- `AgendaGamer-portatil.exe` (roda sem instalar)
+
+## Sincronização
+No app: ⚙️ > Sincronização na nuvem. Use a mesma chave (token do GitHub com permissão "gist") em todos os aparelhos.

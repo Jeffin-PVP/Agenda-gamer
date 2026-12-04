@@ -57,6 +57,11 @@ public class MainActivity extends Activity {
 
     class Bridge {
         @JavascriptInterface
+        public void openUrl(String url) {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+        }
+
+        @JavascriptInterface
         public void saveFile(String name, String data) {
             pendingData = data;
             Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);

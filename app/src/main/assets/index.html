@@ -193,7 +193,9 @@ let subjects=store.get('subjects',null);
 if(!subjects){subjects=[['Matemática','#3b82f6'],['Português','#a855f7'],['História','#f59e0b'],['Geografia','#22c55e'],['Ciências','#22d3ee'],['Inglês','#ec4899']].map(([n,c])=>({id:uid(),name:n,color:c}));store.set('subjects',subjects)}
 let stats=store.get('stats',{xp:0,done:0});
 let ui={view:'list',filter:'pend',subj:'all',q:'',calM:null,calSel:null};
-function save(){store.set('tasks',tasks);store.set('subjects',subjects);store.set('stats',stats)}
+let deleted=store.get('deleted',{});
+function save(){stats.upd=Date.now();store.set('tasks',tasks);store.set('subjects',subjects);store.set('stats',stats);store.set('deleted',deleted);if(typeof syncSoon==='function')syncSoon()}
+function markDel(id){deleted[id]=Date.now()}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
@@ -230,7 +232,7 @@ function submitPin(){
   if(hash(saltKey()+pin)===store.get('pass')){store.set('tries',{n:0,until:0});unlock()}
   else{tries.n++;if(tries.n>=5){tries.until=Date.now()+30000;tries.n=0}store.set('tries',tries);failLock(tries.until>Date.now()?'Muitas tentativas. Aguarde 30s':'Senha incorreta')}
 }
-function unlock(){document.getElementById('lock').classList.add('hidden');document.getElementById('app').classList.remove('hidden');render()}
+function unlock(){document.getElementById('lock').classList.add('hidden');document.getElementById('app').classList.remove('hidden');render();syncNow(true)}
 function lockApp(){closeModal();document.getElementById('app').classList.add('hidden');document.getElementById('lock').classList.remove('hidden');initLock()}
 
 /* ========== DATES ========== */
@@ -346,7 +348,7 @@ function renderProf(){
 }
 
 /* ========== ACTIONS ========== */
-function toggle(id){const t=tasks.find(x=>x.id===id);t.done=!t.done;t.doneAt=t.done?Date.now():null;gainXP(t,t.done?1:-1);save();render()}
+function toggle(id){const t=tasks.find(x=>x.id===id);t.done=!t.done;t.upd=Date.now();t.doneAt=t.done?Date.now():null;gainXP(t,t.done?1:-1);save();render()}
 
 function modal(html){document.getElementById('modal').innerHTML=`<div class="ov" onclick="if(event.target===this)closeModal()"><div class="sheet">${html}</div></div>`}
 function closeModal(){document.getElementById('modal').innerHTML=''}
@@ -375,11 +377,11 @@ function addStep(){const i=document.getElementById('t_newstep');if(!i.value.trim
 function readForm(){const g=id=>document.getElementById(id).value;
   Object.assign(draft,{title:g('t_title').trim(),subject:g('t_subj'),type:g('t_type'),due:g('t_due'),time:g('t_time'),notes:g('t_notes')});
   const ns=g('t_newstep').trim();if(ns)draft.steps.push({t:ns,d:false});draft.steps=draft.steps.filter(s=>s.t.trim())}
-function saveTask(){readForm();if(!draft.title){toast('⚠️ Dê um título à missão');return}
+function saveTask(){readForm();if(!draft.title){toast('⚠️ Dê um título à missão');return}draft.upd=Date.now();
   if(draft.id){const i=tasks.findIndex(x=>x.id===draft.id);tasks[i]=draft}else{draft.id=uid();draft.created=Date.now();tasks.push(draft)}
   save();closeModal();render();toast('✅ Salvo!')}
-function dupTask(){readForm();const c=JSON.parse(JSON.stringify(draft));c.id=uid();c.done=false;c.title+=' (cópia)';c.steps.forEach(s=>s.d=false);tasks.push(c);save();closeModal();render();toast('📄 Duplicada')}
-function delTask(){if(!confirm('Excluir esta tarefa?'))return;tasks=tasks.filter(x=>x.id!==draft.id);save();closeModal();render();toast('🗑️ Excluída')}
+function dupTask(){readForm();const c=JSON.parse(JSON.stringify(draft));c.id=uid();c.done=false;c.title+=' (cópia)';c.steps.forEach(s=>s.d=false);c.upd=Date.now();tasks.push(c);save();closeModal();render();toast('📄 Duplicada')}
+function delTask(){if(!confirm('Excluir esta tarefa?'))return;markDel(draft.id);tasks=tasks.filter(x=>x.id!==draft.id);save();closeModal();render();toast('🗑️ Excluída')}
 
 let sdraft;
 function openSubj(id){const s=id?subjOf(id):null;sdraft=s?{...s}:{id:null,name:'',color:COLORS[subjects.length%COLORS.length]};
@@ -389,19 +391,20 @@ function openSubj(id){const s=id?subjOf(id):null;sdraft=s?{...s}:{id:null,name:'
     <button class="btn" onclick="saveSubj()">💾 Salvar</button>${s?`<button class="btn r" style="margin-top:8px" onclick="delSubj()">🗑️ Excluir matéria</button>`:''}`);
   drawCols()}
 function drawCols(){document.getElementById('s_col').innerHTML=COLORS.map(c=>`<i class="${c===sdraft.color?'on':''}" style="background:${c}" onclick="sdraft.color='${c}';drawCols()"></i>`).join('')}
-function saveSubj(){sdraft.name=document.getElementById('s_name').value.trim();if(!sdraft.name)return toast('⚠️ Digite o nome');
+function saveSubj(){sdraft.name=document.getElementById('s_name').value.trim();if(!sdraft.name)return toast('⚠️ Digite o nome');sdraft.upd=Date.now();
   if(sdraft.id){Object.assign(subjOf(sdraft.id),sdraft)}else{sdraft.id=uid();subjects.push(sdraft)}save();closeModal();render()}
 function delSubj(){const n=tasks.filter(t=>t.subject===sdraft.id).length;if(!confirm(n?`Excluir matéria? ${n} tarefa(s) ficarão sem matéria.`:'Excluir matéria?'))return;
-  subjects=subjects.filter(s=>s.id!==sdraft.id);tasks.forEach(t=>{if(t.subject===sdraft.id)t.subject=''});if(ui.subj===sdraft.id)ui.subj='all';save();closeModal();render()}
+  markDel(sdraft.id);subjects=subjects.filter(s=>s.id!==sdraft.id);tasks.forEach(t=>{if(t.subject===sdraft.id){t.subject='';t.upd=Date.now()}});if(ui.subj===sdraft.id)ui.subj='all';save();closeModal();render()}
 
 /* ========== MENU ========== */
 function openMenu(){modal(`<h2>⚙️ Configurações<button class="icobtn" onclick="closeModal()">✕</button></h2><div class="menu">
+  <div class="it" onclick="openSync()"><span>☁️</span>Sincronização na nuvem<small style="margin-left:auto;color:var(--mut)">${syncCfg().token?'✅ ativa':'desligada'}</small></div>
   <div class="it" onclick="changePass()"><span>🔑</span>Trocar senha</div>
   <div class="it" onclick="exportData()"><span>📤</span>Exportar backup</div>
   <div class="it" onclick="document.getElementById('importFile').click()"><span>📥</span>Importar backup</div>
   <div class="it" onclick="clearDone()"><span>🧹</span>Apagar tarefas concluídas</div>
   <div class="it" onclick="resetAll()" style="border-color:var(--bad);color:var(--bad)"><span>💣</span>Apagar tudo e redefinir</div></div>
-  <p style="text-align:center;color:var(--mut);font-size:12px;margin-top:10px">Agenda Gamer v1.0 · dados salvos só neste aparelho</p>`)}
+  <p style="text-align:center;color:var(--mut);font-size:12px;margin-top:10px">Agenda Gamer v1.1 · dados salvos só neste aparelho</p>`)}
 function changePass(){modal(`<h2>🔑 Trocar senha<button class="icobtn" onclick="closeModal()">✕</button></h2>
   <div class="f"><label>Senha atual</label><input id="p0" type="password" inputmode="numeric" maxlength="4"></div>
   <div class="f"><label>Nova senha (4 dígitos)</label><input id="p1" type="password" inputmode="numeric" maxlength="4"></div>
@@ -418,11 +421,63 @@ function exportData(){const data=JSON.stringify({app:'agendaGamer',v:1,date:new 
 document.getElementById('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const d=JSON.parse(r.result);if(d.app!=='agendaGamer'||!Array.isArray(d.tasks))throw 0;
     if(!confirm(`Importar ${d.tasks.length} tarefas? Os dados atuais serão substituídos.`))return;
-    tasks=d.tasks;subjects=d.subjects||subjects;stats=d.stats||stats;save();closeModal();render();toast('📥 Backup restaurado')}catch(_){toast('❌ Arquivo inválido')}};
+    tasks=d.tasks;subjects=d.subjects||subjects;stats=d.stats||stats;const nw=Date.now();tasks.forEach(t=>t.upd=nw);subjects.forEach(x=>x.upd=nw);save();closeModal();render();toast('📥 Backup restaurado')}catch(_){toast('❌ Arquivo inválido')}};
   r.readAsText(f);e.target.value=''};
-function clearDone(){const n=tasks.filter(t=>t.done).length;if(!n)return toast('Nada para apagar');if(!confirm(`Apagar ${n} tarefa(s) concluída(s)? (o XP fica)`))return;tasks=tasks.filter(t=>!t.done);save();closeModal();render()}
+function clearDone(){const n=tasks.filter(t=>t.done).length;if(!n)return toast('Nada para apagar');if(!confirm(`Apagar ${n} tarefa(s) concluída(s)? (o XP fica)`))return;tasks.filter(t=>t.done).forEach(t=>markDel(t.id));tasks=tasks.filter(t=>!t.done);save();closeModal();render()}
 function resetAll(){if(!confirm('Isso apaga TODAS as tarefas, matérias, XP e a senha. Continuar?'))return;if(!confirm('Tem certeza absoluta?'))return;
   Object.keys(localStorage).filter(k=>k.startsWith(K)).forEach(k=>localStorage.removeItem(k));location.reload()}
+
+/* ========== SYNC (GitHub Gist) ========== */
+const GFILE='agenda-gamer.json',API='https://api.github.com';
+const syncCfg=()=>store.get('sync',{});
+let syncing=false,syncTimer,lastSyncMsg='';
+async function gh(path,opt={}){const c=syncCfg();const r=await fetch(API+path,{...opt,headers:{'Authorization':'Bearer '+c.token,'Accept':'application/vnd.github+json','Content-Type':'application/json'}});
+  if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return r.json()}
+function mergeList(a,b,del){const m={};[...a,...b].forEach(x=>{const o=m[x.id];if(!o||(x.upd||0)>(o.upd||0))m[x.id]=x});
+  return Object.values(m).filter(x=>!(del[x.id]&&del[x.id]>=(x.upd||0)))}
+function payload(){return JSON.stringify({app:'agendaGamer',v:1,tasks,subjects,stats,deleted})}
+async function findOrCreateGist(){
+  for(let page=1;page<=5;page++){const L=await gh('/gists?per_page=100&page='+page);const g=L.find(x=>x.files&&x.files[GFILE]);if(g)return g.id;if(L.length<100)break}
+  const g=await gh('/gists',{method:'POST',body:JSON.stringify({public:false,description:'Agenda Gamer – sincronização',files:{[GFILE]:{content:payload()}}})});return g.id}
+async function syncNow(silent){
+  const c=syncCfg();if(!c.token||syncing||!navigator.onLine)return;syncing=true;setSyncState('🔄 Sincronizando...');
+  try{
+    if(!c.gist){c.gist=await findOrCreateGist();store.set('sync',c)}
+    const g=await gh('/gists/'+c.gist);let remote={tasks:[],subjects:[],stats:{xp:0,done:0},deleted:{}};
+    const f=g.files[GFILE];if(f){let txt=f.content;if(f.truncated)txt=await (await fetch(f.raw_url)).text();try{remote={...remote,...JSON.parse(txt)}}catch(_){}}
+    const before=payload();
+    const del={...remote.deleted};Object.entries(deleted).forEach(([k,v])=>{if(!del[k]||v>del[k])del[k]=v});
+    const cut=Date.now()-90*864e5;Object.keys(del).forEach(k=>{if(del[k]<cut)delete del[k]});
+    deleted=del;tasks=mergeList(tasks,remote.tasks||[],del);subjects=mergeList(subjects,remote.subjects||[],del);
+    if(remote.stats&&(remote.stats.upd||0)>(stats.upd||0))stats=remote.stats;
+    store.set('tasks',tasks);store.set('subjects',subjects);store.set('stats',stats);store.set('deleted',deleted);
+    const after=payload();
+    if(!f||after!==f.content)await gh('/gists/'+c.gist,{method:'PATCH',body:JSON.stringify({files:{[GFILE]:{content:after}}})});
+    c.last=Date.now();store.set('sync',c);setSyncState('✅ Sincronizado '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
+    if(before!==after&&!hasModal())render();
+  }catch(e){setSyncState(e.status===401?'❌ Token inválido ou expirado':e.status===404?'❌ Gist não encontrado':'⚠️ Sem conexão, tento de novo depois');
+    if(e.status===404){c.gist='';store.set('sync',c)}if(!silent)toast(lastSyncMsg)}
+  finally{syncing=false}}
+function syncSoon(){if(!syncCfg().token)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(true),2500)}
+function setSyncState(m){lastSyncMsg=m;const el=document.getElementById('syncState');if(el)el.textContent=m}
+setInterval(()=>{if(!document.hidden&&!document.getElementById('app').classList.contains('hidden'))syncNow(true)},60000);
+window.addEventListener('online',()=>syncNow(true));
+function openSync(){const c=syncCfg();
+  modal(`<h2>☁️ Sincronização<button class="icobtn" onclick="closeModal()">✕</button></h2>
+  ${c.token?`<div class="subj"><span class="nm" id="syncState">${lastSyncMsg||'✅ Conectado'+(c.last?' · última vez '+new Date(c.last).toLocaleString('pt-BR'):'')}</span></div>
+    <button class="btn" onclick="syncNow(false)">🔄 Sincronizar agora</button>
+    <button class="btn r" style="margin-top:8px" onclick="if(confirm('Desligar a sincronização neste aparelho? Seus dados continuam aqui e na nuvem.')){store.set('sync',{});lastSyncMsg='';closeModal();toast('☁️ Sincronização desligada')}">Desconectar este aparelho</button>`
+  :`<p style="color:var(--mut);font-size:14px;line-height:1.5;margin-bottom:12px">Suas tarefas ficam salvas num arquivo <b>privado</b> da sua conta do GitHub, e todos os aparelhos com a mesma chave ficam sincronizados.</p>
+    <p style="font-size:14px;line-height:1.6;margin-bottom:12px">1. Toque em <b>Gerar chave</b> e entre no GitHub.<br>2. Em <i>Expiration</i>, escolha <b>No expiration</b>.<br>3. Desça e toque em <b>Generate token</b>.<br>4. Copie a chave (começa com <span class="mono">ghp_</span>) e cole abaixo.</p>
+    <button class="btn g" onclick="openLink('https://github.com/settings/tokens/new?scopes=gist&description=Agenda%20Gamer')">🔑 Gerar chave no GitHub</button>
+    <div class="f" style="margin-top:12px"><label>Chave (token)</label><input id="tok" class="mono" placeholder="ghp_..." autocomplete="off"></div>
+    <button class="btn" onclick="connectSync()">☁️ Conectar</button><div id="syncState" style="text-align:center;color:var(--mut);font-size:13px;margin-top:10px"></div>`}`)}
+async function connectSync(){const t=document.getElementById('tok').value.trim();if(!t)return toast('⚠️ Cole a chave');
+  store.set('sync',{token:t});setSyncState('🔄 Conectando...');
+  try{await gh('/user');}catch(e){store.set('sync',{});return setSyncState(e.status===401?'❌ Chave inválida':'⚠️ Sem conexão com a internet')}
+  await syncNow(false);if(syncCfg().gist){closeModal();render();toast('☁️ Sincronização ativada!')}}
+function openLink(u){if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,'_blank')}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow(true)});
 
 let tt;function toast(m){clearTimeout(tt);document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);tt=setTimeout(()=>d.remove(),2200)}
 

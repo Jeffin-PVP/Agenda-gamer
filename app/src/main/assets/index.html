@@ -12,11 +12,17 @@
   --ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;
   --grad:linear-gradient(135deg,#a855f7,#3b82f6);
   --glow:0 0 18px rgba(168,85,247,.45);
+  --hdr:rgba(11,8,32,.88);--navbg:rgba(18,13,48,.96);--rg1:rgba(168,85,247,.18);--rg2:rgba(59,130,246,.18);--glow2:rgba(168,85,247,.7);--p3:#fca5a5;--p2:#fcd34d;--p1:#86efac;
 }
+[data-theme=oceano]{--bg:#041428;--bg2:#08203f;--card:#0c2c55;--card2:#123b6e;--line:#1f5a9c;--pur:#22d3ee;--blu:#3b82f6;--cy:#67e8f9;--mut:#8fb4dc;--grad:linear-gradient(135deg,#22d3ee,#3b82f6);--glow:0 0 18px rgba(34,211,238,.42);--glow2:rgba(34,211,238,.65);--hdr:#041428e6;--navbg:#08203ff7;--rg1:rgba(34,211,238,.16);--rg2:#3b82f629}
+[data-theme=matrix]{--bg:#031009;--bg2:#06200f;--card:#0a2d17;--card2:#10401f;--line:#1a6b35;--pur:#22c55e;--blu:#14b8a6;--cy:#86efac;--mut:#86c79a;--grad:linear-gradient(135deg,#22c55e,#14b8a6);--glow:0 0 18px rgba(34,197,94,.42);--glow2:rgba(34,197,94,.65);--hdr:#031009e6;--navbg:#06200ff7;--rg1:rgba(34,197,94,.16);--rg2:#14b8a629}
+[data-theme=rosa]{--bg:#16081f;--bg2:#220c30;--card:#331147;--card2:#451a5f;--line:#7a2fa0;--pur:#ec4899;--blu:#8b5cf6;--cy:#f9a8d4;--mut:#c39ad6;--grad:linear-gradient(135deg,#ec4899,#8b5cf6);--glow:0 0 18px rgba(236,72,153,.42);--glow2:rgba(236,72,153,.65);--hdr:#16081fe6;--navbg:#220c30f7;--rg1:rgba(236,72,153,.16);--rg2:#8b5cf629}
+[data-theme=fogo]{--bg:#150806;--bg2:#220d09;--card:#321510;--card2:#4a1f17;--line:#8a3b26;--pur:#f97316;--blu:#ef4444;--cy:#fdba74;--mut:#cfa08c;--grad:linear-gradient(135deg,#f97316,#ef4444);--glow:0 0 18px rgba(249,115,22,.42);--glow2:rgba(249,115,22,.65);--hdr:#150806e6;--navbg:#220d09f7;--rg1:rgba(249,115,22,.16);--rg2:#ef444429}
+[data-theme=claro]{--bg:#f3f0ff;--bg2:#ffffff;--card:#ffffff;--card2:#ece8ff;--line:#d3caf5;--txt:#1c1740;--mut:#6b6598;--pur:#7c3aed;--blu:#2563eb;--cy:#0891b2;--ok:#16a34a;--warn:#d97706;--bad:#dc2626;--grad:linear-gradient(135deg,#7c3aed,#2563eb);--glow:0 0 14px rgba(124,58,237,.22);--glow2:rgba(124,58,237,.4);--hdr:rgba(243,240,255,.93);--navbg:rgba(255,255,255,.97);--rg1:rgba(124,58,237,.10);--rg2:rgba(37,99,235,.10);--p3:#dc2626;--p2:#b45309;--p1:#15803d}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);
-  background-image:radial-gradient(circle at 10% 0%,rgba(168,85,247,.18),transparent 45%),radial-gradient(circle at 100% 100%,rgba(59,130,246,.18),transparent 45%);
+  background-image:radial-gradient(circle at 10% 0%,var(--rg1),transparent 45%),radial-gradient(circle at 100% 100%,var(--rg2),transparent 45%);
   background-attachment:fixed;overflow-x:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
 .hidden{display:none!important}
@@ -40,7 +46,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 /* APP */
 #app{max-width:760px;margin:0 auto;padding:0 0 90px}
-header{position:sticky;top:0;z-index:5;background:rgba(11,8,32,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 16px}
+header{position:sticky;top:0;z-index:5;background:var(--hdr);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 16px}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .brand{font-weight:800;font-size:18px;letter-spacing:.5px}
 .brand b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -79,7 +85,7 @@ main{padding:14px 16px}
 .tag.sub{color:#fff;background:var(--c);border-color:transparent}
 .tag.late{color:#fff;background:var(--bad);border-color:transparent}
 .tag.today{color:#111;background:var(--warn);border-color:transparent}
-.tag.pr3{color:#fca5a5}.tag.pr2{color:#fcd34d}.tag.pr1{color:#86efac}
+.tag.pr3{color:var(--p3)}.tag.pr2{color:var(--p2)}.tag.pr1{color:var(--p1)}
 .prog{margin-top:7px;height:5px;border-radius:5px;background:var(--card2);overflow:hidden}
 .prog i{display:block;height:100%;background:var(--grad)}
 .empty{text-align:center;color:var(--mut);padding:44px 10px}
@@ -98,12 +104,12 @@ main{padding:14px 16px}
 .dots i{width:5px;height:5px;border-radius:50%;background:var(--pur)}
 
 /* nav */
-nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:rgba(18,13,48,.96);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--navbg);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
 nav button{flex:1;background:none;border:none;color:var(--mut);font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:4px}
 nav button span{font-size:21px}
 nav button.on{color:var(--txt)}
 nav button.on span{filter:drop-shadow(0 0 6px var(--pur))}
-.fab{position:fixed;right:18px;bottom:84px;z-index:7;width:58px;height:58px;border-radius:18px;border:none;background:var(--grad);color:#fff;font-size:30px;cursor:pointer;box-shadow:0 0 24px rgba(168,85,247,.7)}
+.fab{position:fixed;right:18px;bottom:84px;z-index:7;width:58px;height:58px;border-radius:18px;border:none;background:var(--grad);color:#fff;font-size:30px;cursor:pointer;box-shadow:0 0 24px var(--glow2)}
 
 /* modal */
 .ov{position:fixed;inset:0;z-index:20;background:rgba(5,3,18,.75);display:flex;align-items:flex-end;justify-content:center}
@@ -140,6 +146,34 @@ nav button.on span{filter:drop-shadow(0 0 6px var(--pur))}
 .ach div.on{border-color:var(--pur);color:var(--txt);box-shadow:var(--glow)}
 .ach div.on b{filter:none;opacity:1}
 .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:40;background:var(--card2);border:1px solid var(--pur);box-shadow:var(--glow);padding:10px 18px;border-radius:12px;font-size:14px;font-weight:600;animation:up .2s}
+/* novos componentes */
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pcard{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer}
+.pcard .im{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:var(--card2)}
+.pcard .pb{padding:8px 10px 10px}
+.pcard .pd{font-size:13px;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.pcard .dt{font-size:11px;color:var(--mut);margin-top:4px}
+.pview img{width:100%;max-height:55vh;object-fit:contain;border-radius:12px;background:#000;display:block;margin-bottom:12px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.pick button{padding:26px 8px;border-radius:14px;border:1px dashed var(--pur);background:var(--card);cursor:pointer;font-size:14px;font-weight:600}
+.pick button span{display:block;font-size:32px;margin-bottom:6px}
+.pprev img{width:100%;max-height:260px;object-fit:cover;border-radius:12px;display:block;margin-bottom:10px}
+.att{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px}
+.att .an{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.att img{width:36px;height:36px;border-radius:7px;object-fit:cover}
+.att button{background:none;border:none;color:var(--mut);font-size:18px;cursor:pointer}
+.addrow{display:flex;gap:6px}
+.addrow button{flex:1;padding:9px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:13px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.sw input{width:22px;height:22px;accent-color:var(--pur)}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.th{border:2px solid var(--line);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;cursor:pointer;background:var(--card)}
+.th i{display:block;height:26px;border-radius:8px;margin-bottom:6px}
+.th.on{border-color:var(--txt)}
+.avs{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.avs span{font-size:26px;text-align:center;padding:6px 0;border-radius:12px;border:2px solid transparent;cursor:pointer;background:var(--card)}
+.avs span.on{border-color:var(--pur);box-shadow:var(--glow)}
+.biobtn{margin-top:14px;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:15px}
 </style>
 </head>
 <body>
@@ -153,6 +187,7 @@ nav button.on span{filter:drop-shadow(0 0 6px var(--pur))}
     <div class="pinrow" id="pinrow"></div>
     <div class="keypad" id="keypad"></div>
     <div class="lockmsg" id="lockMsg"></div>
+    <button class="biobtn hidden" id="bioBtn" onclick="tryBio()">👆 Usar biometria</button>
   </div>
 </section>
 
@@ -169,10 +204,11 @@ nav button.on span{filter:drop-shadow(0 0 6px var(--pur))}
     <div class="xp"><span class="lvl" id="lvl">LV 1</span><div class="bar"><i id="xpbar"></i></div><span class="mono" id="xptxt">0/100 XP</span></div>
   </header>
   <main id="view"></main>
-  <button class="fab" onclick="openTask()">+</button>
+  <button class="fab" onclick="fabAct()">+</button>
   <nav>
     <button data-v="list" class="on" onclick="go('list')"><span>📋</span>Tarefas</button>
     <button data-v="cal" onclick="go('cal')"><span>📅</span>Calendário</button>
+    <button data-v="port" onclick="go('port')"><span>📸</span>Portfólio</button>
     <button data-v="subj" onclick="go('subj')"><span>📚</span>Matérias</button>
     <button data-v="prof" onclick="go('prof')"><span>🏆</span>Perfil</button>
   </nav>
@@ -188,11 +224,14 @@ const store={get(k,d){try{const v=localStorage.getItem(K+'_'+k);return v?JSON.pa
 const COLORS=['#a855f7','#3b82f6','#22d3ee','#ec4899','#22c55e','#f59e0b','#ef4444','#6366f1','#14b8a6','#f97316'];
 const TYPES={atividade:'📝 Atividade',trabalho:'📂 Trabalho',prova:'⚔️ Prova',licao:'🏠 Lição de casa',leitura:'📖 Leitura',outro:'✨ Outro'};
 const PR={1:'Baixa',2:'Média',3:'Alta'};
+const IS_AND=!!(window.Android&&Android.pick);
+const FILES=IS_AND?Android.filesUrl():'';
+let portfolio=store.get('portfolio',[]);
 let tasks=store.get('tasks',[]);
 let subjects=store.get('subjects',null);
 if(!subjects){subjects=[['Matemática','#3b82f6'],['Português','#a855f7'],['História','#f59e0b'],['Geografia','#22c55e'],['Ciências','#22d3ee'],['Inglês','#ec4899']].map(([n,c])=>({id:uid(),name:n,color:c}));store.set('subjects',subjects)}
 let stats=store.get('stats',{xp:0,done:0});
-let ui={view:'list',filter:'pend',subj:'all',q:'',calM:null,calSel:null};
+let ui={psubj:'all',view:'list',filter:'pend',subj:'all',q:'',calM:null,calSel:null};
 let deleted=store.get('deleted',{});
 function save(){stats.upd=Date.now();store.set('tasks',tasks);store.set('subjects',subjects);store.set('stats',stats);store.set('deleted',deleted);if(typeof syncSoon==='function')syncSoon()}
 function markDel(id){deleted[id]=Date.now()}
@@ -214,6 +253,7 @@ function initLock(){
   const kp=document.getElementById('keypad');kp.innerHTML='';
   ['1','2','3','4','5','6','7','8','9','⌫','0','✔'].forEach(k=>{const b=document.createElement('button');b.textContent=k;b.onclick=()=>key(k);kp.appendChild(b)});
   pin='';drawPin();
+  const bb=document.getElementById('bioBtn'),sh=lockMode==='login'&&cfg.bio&&bioOK();bb.classList.toggle('hidden',!sh);if(sh)setTimeout(tryBio,350);
 }
 function drawPin(){document.getElementById('pinrow').innerHTML=Array.from({length:PINLEN},(_,i)=>`<span class="${i<pin.length?'on':''}"></span>`).join('')}
 function key(k){
@@ -232,7 +272,7 @@ function submitPin(){
   if(hash(saltKey()+pin)===store.get('pass')){store.set('tries',{n:0,until:0});unlock()}
   else{tries.n++;if(tries.n>=5){tries.until=Date.now()+30000;tries.n=0}store.set('tries',tries);failLock(tries.until>Date.now()?'Muitas tentativas. Aguarde 30s':'Senha incorreta')}
 }
-function unlock(){document.getElementById('lock').classList.add('hidden');document.getElementById('app').classList.remove('hidden');render();syncNow(true)}
+function unlock(){document.getElementById('lock').classList.add('hidden');document.getElementById('app').classList.remove('hidden');render();syncNow(true);schedSoon()}
 function lockApp(){closeModal();document.getElementById('app').classList.add('hidden');document.getElementById('lock').classList.remove('hidden');initLock()}
 
 /* ========== DATES ========== */
@@ -257,7 +297,7 @@ function gainXP(t,sign){const before=lvlOf(stats.xp);let v=(XP_T[t.type]||10)+(t
 
 /* ========== RENDER ========== */
 function go(v){ui.view=v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));render();window.scrollTo(0,0)}
-function render(){drawXP();({list:renderList,cal:renderCal,subj:renderSubj,prof:renderProf})[ui.view]()}
+function render(){drawXP();({list:renderList,cal:renderCal,subj:renderSubj,prof:renderProf,port:renderPort})[ui.view]()}
 const subjOf=id=>subjects.find(s=>s.id===id);
 
 function taskHTML(t){
@@ -270,7 +310,7 @@ function taskHTML(t){
         <span class="tag">${TYPES[t.type]||''}</span>
         ${t.due?`<span class="tag ${isLate(t)?'late':isToday(t)?'today':''}">📅 ${fmtDate(t.due)}${t.time?' '+t.time:''}${isLate(t)?' · atrasada':''}</span>`:''}
         <span class="tag pr${t.priority}">● ${PR[t.priority]}</span>
-        ${st.length?`<span class="tag">☑ ${sd}/${st.length}</span>`:''}
+        ${st.length?`<span class="tag">☑ ${sd}/${st.length}</span>`:''}${(t.att||[]).length?`<span class="tag">📎 ${t.att.length}</span>`:''}${IS_AND&&t.due&&t.rem!==''&&t.rem!=null&&!t.done?'<span class="tag">🔔</span>':''}
       </div>
       ${st.length?`<div class="prog"><i style="width:${sd/st.length*100}%"></i></div>`:''}
     </div></div>`
@@ -338,7 +378,7 @@ function renderProf(){
   const by=subjects.map(s=>({s,n:tasks.filter(t=>t.subject===s.id).length,d:tasks.filter(t=>t.subject===s.id&&t.done).length})).filter(x=>x.n);
   const rank=l>=15?'Lenda':l>=10?'Mestre':l>=6?'Veterano':l>=3?'Aventureiro':'Novato';
   document.getElementById('view').innerHTML=`<div class="cal" style="text-align:center;padding:20px">
-    <div style="font-size:50px">🎮</div><div style="font-size:22px;font-weight:800;margin-top:4px">Nível ${l}</div>
+    <div style="font-size:50px;cursor:pointer" onclick="openLook()">${cfg.avatar}</div><div style="font-size:17px;font-weight:700;margin-top:2px">${esc(cfg.name)}</div><div style="font-size:22px;font-weight:800;margin-top:2px">Nível ${l}</div>
     <div style="color:var(--cy);font-weight:700">${rank}</div><div style="color:var(--mut);font-size:13px;margin-top:4px">${stats.xp} XP total · ${stats.done} missões concluídas</div></div>
     <div class="group">Conquistas</div><div class="ach">${ACH.map(([i,n,f])=>`<div class="${f()?'on':''}"><b>${i}</b>${n}</div>`).join('')}</div>
     <div class="group">Progresso por matéria</div>
@@ -351,37 +391,40 @@ function renderProf(){
 function toggle(id){const t=tasks.find(x=>x.id===id);t.done=!t.done;t.upd=Date.now();t.doneAt=t.done?Date.now():null;gainXP(t,t.done?1:-1);save();render()}
 
 function modal(html){document.getElementById('modal').innerHTML=`<div class="ov" onclick="if(event.target===this)closeModal()"><div class="sheet">${html}</div></div>`}
-function closeModal(){document.getElementById('modal').innerHTML=''}
+function closeModal(){if(window._onClose){const f=window._onClose;window._onClose=null;f()}document.getElementById('modal').innerHTML=''}
 function hasModal(){return !!document.getElementById('modal').innerHTML}
 
 let draft;
 function openTask(id,date){
   const t=id?tasks.find(x=>x.id===id):null;
-  draft=t?JSON.parse(JSON.stringify(t)):{id:null,title:'',subject:ui.subj!=='all'?ui.subj:(subjects[0]||{}).id||'',type:'atividade',due:date||today(),time:'',priority:2,notes:'',steps:[],done:false};
+  draft=t?JSON.parse(JSON.stringify(t)):{id:null,title:'',subject:ui.subj!=='all'?ui.subj:(subjects[0]||{}).id||'',type:'atividade',due:date||today(),time:'',priority:2,notes:'',steps:[],done:false,rem:IS_AND?cfg.remDefault:'',att:[]};
+  draft.att=draft.att||[];
   modal(`<h2>${t?'✏️ Editar missão':'➕ Nova missão'}<button class="icobtn" onclick="closeModal()">✕</button></h2>
     <div class="f"><label>Título</label><input id="t_title" maxlength="120" placeholder="Ex: Trabalho sobre Revolução Francesa" value="${esc(draft.title)}"></div>
     <div class="row2"><div class="f"><label>Matéria</label><select id="t_subj"><option value="">— Nenhuma —</option>${subjects.map(s=>`<option value="${s.id}" ${s.id===draft.subject?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
       <div class="f"><label>Tipo</label><select id="t_type">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${k===draft.type?'selected':''}>${v}</option>`).join('')}</select></div></div>
     <div class="row2"><div class="f"><label>Data de entrega</label><input type="date" id="t_due" value="${draft.due||''}"></div>
       <div class="f"><label>Horário</label><input type="time" id="t_time" value="${draft.time||''}"></div></div>
+    ${IS_AND?`<div class="f"><label>🔔 Lembrete</label><select id="t_rem">${REM_OPTS.map(([v,l])=>`<option value="${v}" ${String(draft.rem??'')===String(v)?'selected':''}>${l}</option>`).join('')}</select></div>`:''}
     <div class="f"><label>Prioridade</label><div class="seg" id="t_pr">${[1,2,3].map(p=>`<button class="${draft.priority==p?'on':''}" onclick="draft.priority=${p};document.querySelectorAll('#t_pr button').forEach((b,i)=>b.classList.toggle('on',i+1==${p}))">${['🟢','🟡','🔴'][p-1]} ${PR[p]}</button>`).join('')}</div></div>
     <div class="f"><label>Etapas / checklist</label><div id="t_steps"></div>
       <div class="st"><input type="text" id="t_newstep" placeholder="Adicionar etapa e tocar em +" onkeydown="if(event.key==='Enter')addStep()"><button onclick="addStep()" style="color:var(--pur);font-size:24px">+</button></div></div>
+    ${IS_AND?`<div class="f"><label>📎 Anexos</label><div id="t_att"></div><div class="addrow"><button onclick="addAtt('camera')">📷 Foto</button><button onclick="addAtt('gallery')">🖼️ Galeria</button><button onclick="addAtt('file')">📄 Arquivo</button></div></div>`:''}
     <div class="f"><label>Anotações</label><textarea id="t_notes" placeholder="Detalhes, páginas do livro, links, integrantes do grupo...">${esc(draft.notes)}</textarea></div>
     <button class="btn" onclick="saveTask()">💾 Salvar</button>
     ${t?`<div class="btns" style="margin-top:8px"><button class="btn g" onclick="dupTask()">📄 Duplicar</button><button class="btn r" onclick="delTask()">🗑️ Excluir</button></div>`:''}`);
-  drawSteps();if(!t)setTimeout(()=>document.getElementById('t_title').focus(),250);
+  drawSteps();drawAtt();window._onClose=taskClose;if(!t)setTimeout(()=>document.getElementById('t_title').focus(),250);
 }
 function drawSteps(){document.getElementById('t_steps').innerHTML=draft.steps.map((s,i)=>`<div class="st"><input type="checkbox" ${s.d?'checked':''} onchange="draft.steps[${i}].d=this.checked"><input type="text" value="${esc(s.t)}" oninput="draft.steps[${i}].t=this.value"><button onclick="draft.steps.splice(${i},1);drawSteps()">✕</button></div>`).join('')}
 function addStep(){const i=document.getElementById('t_newstep');if(!i.value.trim())return;draft.steps.push({t:i.value.trim(),d:false});i.value='';drawSteps();i.focus()}
 function readForm(){const g=id=>document.getElementById(id).value;
-  Object.assign(draft,{title:g('t_title').trim(),subject:g('t_subj'),type:g('t_type'),due:g('t_due'),time:g('t_time'),notes:g('t_notes')});
+  Object.assign(draft,{title:g('t_title').trim(),subject:g('t_subj'),type:g('t_type'),due:g('t_due'),time:g('t_time'),notes:g('t_notes')});const rr=document.getElementById('t_rem');if(rr)draft.rem=rr.value===''?'':+rr.value;
   const ns=g('t_newstep').trim();if(ns)draft.steps.push({t:ns,d:false});draft.steps=draft.steps.filter(s=>s.t.trim())}
-function saveTask(){readForm();if(!draft.title){toast('⚠️ Dê um título à missão');return}draft.upd=Date.now();
+function saveTask(){readForm();if(!draft.title){toast('⚠️ Dê um título à missão');return}draft.upd=Date.now();finishAtt();
   if(draft.id){const i=tasks.findIndex(x=>x.id===draft.id);tasks[i]=draft}else{draft.id=uid();draft.created=Date.now();tasks.push(draft)}
   save();closeModal();render();toast('✅ Salvo!')}
-function dupTask(){readForm();const c=JSON.parse(JSON.stringify(draft));c.id=uid();c.done=false;c.title+=' (cópia)';c.steps.forEach(s=>s.d=false);c.upd=Date.now();tasks.push(c);save();closeModal();render();toast('📄 Duplicada')}
-function delTask(){if(!confirm('Excluir esta tarefa?'))return;markDel(draft.id);tasks=tasks.filter(x=>x.id!==draft.id);save();closeModal();render();toast('🗑️ Excluída')}
+function dupTask(){readForm();const c=JSON.parse(JSON.stringify(draft));c.id=uid();c.done=false;c.title+=' (cópia)';c.steps.forEach(s=>s.d=false);c.upd=Date.now();c.att=[];tasks.push(c);save();closeModal();render();toast('📄 Duplicada')}
+function delTask(){if(!confirm('Excluir esta tarefa?'))return;markDel(draft.id);rmFiles(draft.att);tasks=tasks.filter(x=>x.id!==draft.id);save();closeModal();render();toast('🗑️ Excluída')}
 
 let sdraft;
 function openSubj(id){const s=id?subjOf(id):null;sdraft=s?{...s}:{id:null,name:'',color:COLORS[subjects.length%COLORS.length]};
@@ -394,17 +437,17 @@ function drawCols(){document.getElementById('s_col').innerHTML=COLORS.map(c=>`<i
 function saveSubj(){sdraft.name=document.getElementById('s_name').value.trim();if(!sdraft.name)return toast('⚠️ Digite o nome');sdraft.upd=Date.now();
   if(sdraft.id){Object.assign(subjOf(sdraft.id),sdraft)}else{sdraft.id=uid();subjects.push(sdraft)}save();closeModal();render()}
 function delSubj(){const n=tasks.filter(t=>t.subject===sdraft.id).length;if(!confirm(n?`Excluir matéria? ${n} tarefa(s) ficarão sem matéria.`:'Excluir matéria?'))return;
-  markDel(sdraft.id);subjects=subjects.filter(s=>s.id!==sdraft.id);tasks.forEach(t=>{if(t.subject===sdraft.id){t.subject='';t.upd=Date.now()}});if(ui.subj===sdraft.id)ui.subj='all';save();closeModal();render()}
+  markDel(sdraft.id);portfolio.forEach(p=>{if(p.subject===sdraft.id)p.subject=''});savePort();subjects=subjects.filter(s=>s.id!==sdraft.id);tasks.forEach(t=>{if(t.subject===sdraft.id){t.subject='';t.upd=Date.now()}});if(ui.subj===sdraft.id)ui.subj='all';if(ui.psubj===sdraft.id)ui.psubj='all';save();closeModal();render()}
 
 /* ========== MENU ========== */
 function openMenu(){modal(`<h2>⚙️ Configurações<button class="icobtn" onclick="closeModal()">✕</button></h2><div class="menu">
-  <div class="it" onclick="openSync()"><span>☁️</span>Sincronização na nuvem<small style="margin-left:auto;color:var(--mut)">${syncCfg().token?'✅ ativa':'desligada'}</small></div>
+  ${menuExtra()}<div class="it" onclick="openSync()"><span>☁️</span>Sincronização na nuvem<small style="margin-left:auto;color:var(--mut)">${syncCfg().token?'✅ ativa':'desligada'}</small></div>
   <div class="it" onclick="changePass()"><span>🔑</span>Trocar senha</div>
   <div class="it" onclick="exportData()"><span>📤</span>Exportar backup</div>
   <div class="it" onclick="document.getElementById('importFile').click()"><span>📥</span>Importar backup</div>
   <div class="it" onclick="clearDone()"><span>🧹</span>Apagar tarefas concluídas</div>
   <div class="it" onclick="resetAll()" style="border-color:var(--bad);color:var(--bad)"><span>💣</span>Apagar tudo e redefinir</div></div>
-  <p style="text-align:center;color:var(--mut);font-size:12px;margin-top:10px">Agenda Gamer v1.1 · dados salvos só neste aparelho</p>`)}
+  <p style="text-align:center;color:var(--mut);font-size:12px;margin-top:10px">Agenda Gamer v1.2 · dados salvos só neste aparelho</p>`)}
 function changePass(){modal(`<h2>🔑 Trocar senha<button class="icobtn" onclick="closeModal()">✕</button></h2>
   <div class="f"><label>Senha atual</label><input id="p0" type="password" inputmode="numeric" maxlength="4"></div>
   <div class="f"><label>Nova senha (4 dígitos)</label><input id="p1" type="password" inputmode="numeric" maxlength="4"></div>
@@ -423,9 +466,9 @@ document.getElementById('importFile').onchange=e=>{const f=e.target.files[0];if(
     if(!confirm(`Importar ${d.tasks.length} tarefas? Os dados atuais serão substituídos.`))return;
     tasks=d.tasks;subjects=d.subjects||subjects;stats=d.stats||stats;const nw=Date.now();tasks.forEach(t=>t.upd=nw);subjects.forEach(x=>x.upd=nw);save();closeModal();render();toast('📥 Backup restaurado')}catch(_){toast('❌ Arquivo inválido')}};
   r.readAsText(f);e.target.value=''};
-function clearDone(){const n=tasks.filter(t=>t.done).length;if(!n)return toast('Nada para apagar');if(!confirm(`Apagar ${n} tarefa(s) concluída(s)? (o XP fica)`))return;tasks.filter(t=>t.done).forEach(t=>markDel(t.id));tasks=tasks.filter(t=>!t.done);save();closeModal();render()}
+function clearDone(){const n=tasks.filter(t=>t.done).length;if(!n)return toast('Nada para apagar');if(!confirm(`Apagar ${n} tarefa(s) concluída(s)? (o XP fica)`))return;tasks.filter(t=>t.done).forEach(t=>{markDel(t.id);rmFiles(t.att)});tasks=tasks.filter(t=>!t.done);save();closeModal();render()}
 function resetAll(){if(!confirm('Isso apaga TODAS as tarefas, matérias, XP e a senha. Continuar?'))return;if(!confirm('Tem certeza absoluta?'))return;
-  Object.keys(localStorage).filter(k=>k.startsWith(K)).forEach(k=>localStorage.removeItem(k));location.reload()}
+  tasks.forEach(t=>rmFiles(t.att));rmFiles(portfolio);Object.keys(localStorage).filter(k=>k.startsWith(K)).forEach(k=>localStorage.removeItem(k));location.reload()}
 
 /* ========== SYNC (GitHub Gist) ========== */
 const GFILE='agenda-gamer.json',API='https://api.github.com';
@@ -478,6 +521,109 @@ async function connectSync(){const t=document.getElementById('tok').value.trim()
   await syncNow(false);if(syncCfg().gist){closeModal();render();toast('☁️ Sincronização ativada!')}}
 function openLink(u){if(window.Android&&Android.openUrl)Android.openUrl(u);else window.open(u,'_blank')}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow(true)});
+
+/* ========== PERFIL, TEMAS, LEMBRETES, BIOMETRIA, ANEXOS, PORTFÓLIO ========== */
+let cfg=Object.assign({theme:'roxo',name:'Player',avatar:'🎮',remDefault:1440,daily:false,dailyTime:'07:30',bio:false,asked:false},store.get('cfg',{}));
+function saveCfg(){store.set('cfg',cfg);schedSoon()}
+const THEMES={roxo:['Neon Roxo','#a855f7','#3b82f6'],oceano:['Oceano','#22d3ee','#3b82f6'],matrix:['Matrix','#22c55e','#14b8a6'],rosa:['Cyber Rosa','#ec4899','#8b5cf6'],fogo:['Fogo','#f97316','#ef4444'],claro:['Claro','#7c3aed','#2563eb']};
+const AVS=['🎮','👾','🕹️','🦊','🐱','🐼','🦁','🐉','🚀','⚡','🔥','👑','🧠','🤖','🦄','🌟','🎯','🛡️'];
+function applyTheme(){if(!THEMES[cfg.theme])cfg.theme='roxo';document.documentElement.dataset.theme=cfg.theme;
+  const cs=getComputedStyle(document.documentElement),bg=cs.getPropertyValue('--bg').trim(),nv=cs.getPropertyValue('--bg2').trim();
+  document.querySelector('meta[name=theme-color]').content=bg;if(IS_AND&&Android.setBars)Android.setBars(bg,nv,cfg.theme==='claro')}
+function setTheme(k){cfg.theme=k;saveCfg();applyTheme();openLook();render()}
+function openLook(){modal(`<h2>🎨 Aparência e perfil<button class="icobtn" onclick="closeModal();render()">✕</button></h2>
+  <div class="f"><label>Seu nome</label><input maxlength="20" value="${esc(cfg.name)}" oninput="cfg.name=this.value.trim()||'Player';saveCfg()"></div>
+  <div class="f"><label>Avatar</label><div class="avs">${AVS.map(a=>`<span class="${a===cfg.avatar?'on':''}" onclick="cfg.avatar='${a}';saveCfg();openLook();render()">${a}</span>`).join('')}</div></div>
+  <div class="f"><label>Tema</label><div class="themes">${Object.entries(THEMES).map(([k,[n,a,b]])=>`<div class="th ${k===cfg.theme?'on':''}" onclick="setTheme('${k}')"><i style="background:linear-gradient(135deg,${a},${b})"></i>${n}</div>`).join('')}</div></div>`)}
+function menuExtra(){return `<div class="it" onclick="openLook()"><span>🎨</span>Aparência e perfil</div>`
+  +(IS_AND?`<div class="it" onclick="openRem()"><span>🔔</span>Lembretes e notificações</div>`:'')
+  +(bioOK()?`<div class="it" onclick="toggleBio()"><span>👆</span>Biometria<small style="margin-left:auto;color:var(--mut)">${cfg.bio?'✅ ligada':'desligada'}</small></div>`:'')}
+
+/* biometria */
+const bioOK=()=>IS_AND&&!!Android.bioAvailable&&Android.bioAvailable();
+function tryBio(){if(bioOK())Android.bio()}
+window.onBiometric=ok=>{if(ok&&!document.getElementById('lock').classList.contains('hidden')){store.set('tries',{n:0,until:0});unlock()}};
+function toggleBio(){cfg.bio=!cfg.bio;saveCfg();openMenu();toast(cfg.bio?'👆 Biometria ligada':'Biometria desligada')}
+
+/* lembretes */
+const REM_OPTS=[['','Sem lembrete'],[0,'No horário'],[60,'1 hora antes'],[180,'3 horas antes'],[1440,'1 dia antes'],[2880,'2 dias antes']];
+const REM_TXT={0:'Entrega agora',60:'Entrega em 1 hora',180:'Entrega em 3 horas',1440:'Entrega amanhã',2880:'Entrega em 2 dias'};
+function numId(s){let h=7;for(let i=0;i<s.length;i++)h=(Math.imul(h,31)+s.charCodeAt(i))|0;return h||1}
+function dueMs(t){const [h,m]=(t.time||'08:00').split(':');return new Date(t.due+'T'+pad(h)+':'+pad(m)+':00').getTime()}
+let schedT;function schedSoon(){if(!IS_AND||!Android.scheduleAll)return;clearTimeout(schedT);schedT=setTimeout(scheduleAll,1200)}
+function scheduleAll(){const now=Date.now(),L=[];
+  tasks.forEach(t=>{if(t.done||!t.due||t.rem===''||t.rem==null)return;const at=dueMs(t)-t.rem*60000;if(at<=now)return;const s=subjOf(t.subject);
+    L.push({id:numId('t'+t.id),at,title:'📚 '+(s?s.name+': ':'')+t.title,text:(REM_TXT[t.rem]||'Entrega em breve')+(t.time&&t.rem>=1440?' às '+t.time:'')+(t.priority==3?' · prioridade alta':'')})});
+  if(cfg.daily){const [hh,mm]=cfg.dailyTime.split(':');for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()+i);d.setHours(+hh,+mm,0,0);const at=d.getTime();if(at<=now)continue;
+    const ts=tasks.filter(t=>!t.done&&t.due===ymd(d));if(!ts.length)continue;
+    L.push({id:numId('d'+ymd(d)),at,title:`☀️ Hoje: ${ts.length} tarefa${ts.length>1?'s':''}`,text:ts.slice(0,4).map(t=>t.title).join(' · ')+(ts.length>4?' …':'')})}}
+  L.sort((a,b)=>a.at-b.at);Android.scheduleAll(JSON.stringify(L.slice(0,150)))}
+function openRem(){const en=Android.notifEnabled();modal(`<h2>🔔 Lembretes<button class="icobtn" onclick="closeModal()">✕</button></h2>
+  <div class="subj"><span class="nm">Notificações</span><b>${en?'✅ permitidas':'❌ bloqueadas'}</b></div>
+  ${en?'':`<button class="btn g" style="margin-bottom:10px" onclick="Android.requestNotifPerm();setTimeout(openRem,2500)">Permitir notificações</button>`}
+  <div class="f"><label>Lembrete padrão para novas tarefas</label><select onchange="cfg.remDefault=this.value===''?'':+this.value;saveCfg()">${REM_OPTS.map(([v,l])=>`<option value="${v}" ${String(cfg.remDefault)===String(v)?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="sw"><span>☀️ Resumo diário das tarefas</span><input type="checkbox" ${cfg.daily?'checked':''} onchange="cfg.daily=this.checked;saveCfg()"></div>
+  <div class="f"><label>Horário do resumo</label><input type="time" value="${cfg.dailyTime}" onchange="cfg.dailyTime=this.value||'07:30';saveCfg()"></div>
+  <button class="btn g" onclick="Android.testNotif()">🔔 Testar notificação</button>
+  <button class="btn" style="margin-top:8px" onclick="applyRemAll()">Ativar lembrete nas tarefas antigas</button>
+  <p style="color:var(--mut);font-size:12px;line-height:1.5;margin-top:12px;text-align:center">Tarefas sem horário avisam às 08:00. Se os avisos não chegarem, desative a economia de bateria para o Agenda Gamer nas configurações do celular.</p>`)}
+function applyRemAll(){let n=0;tasks.forEach(t=>{if(!t.done&&t.due&&t.rem==null){t.rem=cfg.remDefault;t.upd=Date.now();n++}});save();render();toast(n?`🔔 ${n} tarefa(s) atualizada(s)`:'Nenhuma tarefa precisava de ajuste')}
+
+/* arquivos nativos */
+const pickCB={};window.onPicked=(tag,o)=>{const f=pickCB[tag];delete pickCB[tag];if(f)f(o)};
+function nativePick(kind,tag,cb){pickCB[tag]=cb;Android.pick(kind,tag)}
+function rmFiles(list){if(IS_AND)(list||[]).forEach(a=>Android.deleteFile(a.path))}
+const isImg=a=>(a.mime||'').startsWith('image/');
+function addAtt(kind){nativePick(kind,'att',o=>{if(!o)return;if(!document.getElementById('t_att')){Android.deleteFile(o.path);return}
+  draft.att.push({id:uid(),name:o.name,path:o.path,mime:o.mime,n:1});drawAtt()})}
+function drawAtt(){const el=document.getElementById('t_att');if(!el)return;
+  el.innerHTML=draft.att.map((a,i)=>`<div class="att">${isImg(a)?`<img src="${FILES+a.path}">`:'<span style="font-size:22px">📄</span>'}<span class="an" onclick="openAtt(${i})">${esc(a.name)}</span><button onclick="rmAtt(${i})">✕</button></div>`).join('')}
+function openAtt(i){const a=draft.att[i];if(!Android.exists(a.path))return toast('📂 Este arquivo está em outro aparelho');Android.openFile(a.path,a.mime)}
+function rmAtt(i){const a=draft.att.splice(i,1)[0];if(a.n)Android.deleteFile(a.path);else(draft._rm=draft._rm||[]).push(a.path);drawAtt()}
+function taskClose(){if(IS_AND&&draft&&draft.att)draft.att.forEach(a=>a.n&&Android.deleteFile(a.path))}
+function finishAtt(){if(IS_AND){(draft._rm||[]).forEach(p=>Android.deleteFile(p));(draft.att||[]).forEach(a=>delete a.n);
+  if(draft.rem!==''&&draft.rem!=null&&!cfg.asked){cfg.asked=true;saveCfg();Android.requestNotifPerm()}}delete draft._rm;window._onClose=null}
+
+/* portfólio */
+function savePort(){store.set('portfolio',portfolio)}
+function fabAct(){ui.view==='port'?openPort():openTask()}
+function portCard(p){const s=subjOf(p.subject),c=s?s.color:'#6b7280';
+  return `<div class="pcard" onclick="viewPort('${p.id}')"><img class="im" loading="lazy" src="${FILES+p.path}" onerror="this.style.opacity=.2"><div class="pb">${s?`<span class="tag sub" style="--c:${c}">${esc(s.name)}</span>`:''}<div class="pd">${esc(p.desc)||'<i style="color:var(--mut)">sem descrição</i>'}</div><div class="dt">📅 ${fmtDate(p.date)}</div></div></div>`}
+function renderPort(){
+  if(!IS_AND){document.getElementById('view').innerHTML='<div class="empty"><div>📸</div>O portfólio de fotos só existe no app Android.</div>';return}
+  let L=portfolio.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||'')||(b.upd||0)-(a.upd||0));
+  if(ui.psubj!=='all')L=L.filter(p=>p.subject===ui.psubj);
+  const chips=`<div class="chips"><button class="chip ${ui.psubj==='all'?'on':''}" onclick="ui.psubj='all';render()">Todas · ${portfolio.length}</button>${subjects.map(s=>`<button class="chip ${ui.psubj===s.id?'on':''}" style="${ui.psubj===s.id?'':'border-color:'+s.color}" onclick="ui.psubj='${s.id}';render()">${esc(s.name)} · ${portfolio.filter(p=>p.subject===s.id).length}</button>`).join('')}</div>`;
+  document.getElementById('view').innerHTML=`<button class="btn" onclick="openPort()">📸 Novo registro</button><div style="height:12px"></div>${chips}`
+    +(L.length?`<div class="pgrid">${L.map(portCard).join('')}</div>`:`<div class="empty"><div>🖼️</div>${ui.psubj==='all'?'Nenhum registro ainda.<br>Fotografe suas atividades para montar o portfólio!':'Nenhum registro nesta matéria.'}</div>`)}
+function viewPort(id){const p=portfolio.find(x=>x.id===id);if(!p)return;const s=subjOf(p.subject);
+  modal(`<h2>${s?esc(s.name):'Registro'}<button class="icobtn" onclick="closeModal()">✕</button></h2><div class="pview"><img src="${FILES+p.path}"></div>
+  <div class="tm" style="margin:0 0 8px"><span class="tag">📅 ${(p.date||'').split('-').reverse().join('/')}</span></div>
+  <p style="white-space:pre-wrap;word-break:break-word;line-height:1.5;margin-bottom:14px">${esc(p.desc)||'<span style="color:var(--mut)">Sem descrição</span>'}</p>
+  <div class="btns"><button class="btn g" onclick="openPort('${p.id}')">✏️ Editar</button><button class="btn g" onclick="sharePort('${p.id}')">📤 Enviar</button></div>
+  <button class="btn r" style="margin-top:8px" onclick="delPort('${p.id}')">🗑️ Excluir</button>`)}
+function sharePort(id){const p=portfolio.find(x=>x.id===id),s=subjOf(p.subject);Android.shareFile(p.path,'image/jpeg',(s?s.name+' — ':'')+(p.desc||''))}
+function delPort(id){if(!confirm('Excluir este registro e a foto?'))return;const p=portfolio.find(x=>x.id===id);rmFiles([p]);portfolio=portfolio.filter(x=>x.id!==id);savePort();closeModal();render();toast('🗑️ Excluído')}
+let pdraft;
+function openPort(id){const p=id?portfolio.find(x=>x.id===id):null;
+  pdraft=p?{...p}:{id:null,subject:ui.psubj!=='all'?ui.psubj:(subjects[0]||{}).id||'',desc:'',date:today(),path:''};pdraft.oldPath=p?p.path:'';
+  modal(`<h2>${p?'✏️ Editar registro':'📸 Novo registro'}<button class="icobtn" onclick="closeModal()">✕</button></h2><div id="p_img"></div>
+  <div class="f"><label>Matéria</label><select onchange="pdraft.subject=this.value"><option value="">— Nenhuma —</option>${subjects.map(s=>`<option value="${s.id}" ${s.id===pdraft.subject?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
+  <div class="f"><label>Data</label><input type="date" value="${pdraft.date||''}" onchange="pdraft.date=this.value||today()"></div>
+  <div class="f"><label>Descrição</label><textarea placeholder="O que foi feito, tema da aula, o que você aprendeu..." oninput="pdraft.desc=this.value">${esc(pdraft.desc)}</textarea></div>
+  <button class="btn" onclick="savePortEntry()">💾 Salvar no portfólio</button>`);
+  window._onClose=()=>{if(pdraft.path&&pdraft.path!==pdraft.oldPath)Android.deleteFile(pdraft.path)};drawPImg()}
+function drawPImg(){const el=document.getElementById('p_img');if(!el)return;
+  el.innerHTML=pdraft.path?`<div class="pprev"><img src="${FILES+pdraft.path}"></div><div class="addrow" style="margin-bottom:12px"><button onclick="pickPhoto('camera')">📷 Tirar outra</button><button onclick="pickPhoto('gallery')">🖼️ Trocar</button></div>`
+   :`<div class="pick"><button onclick="pickPhoto('camera')"><span>📷</span>Tirar foto</button><button onclick="pickPhoto('gallery')"><span>🖼️</span>Galeria</button></div>`}
+function pickPhoto(kind){nativePick(kind,'port',o=>{if(!o)return;if(!document.getElementById('p_img')){Android.deleteFile(o.path);return}
+  if(pdraft.path&&pdraft.path!==pdraft.oldPath)Android.deleteFile(pdraft.path);pdraft.path=o.path;drawPImg()})}
+function savePortEntry(){if(!pdraft.path)return toast('📸 Escolha uma foto primeiro');
+  pdraft.desc=pdraft.desc.trim();pdraft.upd=Date.now();const {oldPath,...rec}=pdraft;
+  if(rec.id){const i=portfolio.findIndex(x=>x.id===rec.id);portfolio[i]=rec;if(oldPath&&oldPath!==rec.path)Android.deleteFile(oldPath)}else{rec.id=uid();portfolio.push(rec)}
+  savePort();window._onClose=null;closeModal();render();toast('📸 Registro salvo!')}
+if(!IS_AND){const nb=document.querySelector('nav [data-v=port]');if(nb)nb.style.display='none'}
+applyTheme();
 
 let tt;function toast(m){clearTimeout(tt);document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);tt=setTimeout(()=>d.remove(),2200)}
 

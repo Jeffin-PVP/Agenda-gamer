@@ -18,7 +18,13 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
+import android.os.PowerManager;
+import android.provider.DocumentsContract;
 import android.provider.MediaStore;
+import android.provider.Settings;
+import android.app.AlarmManager;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.provider.OpenableColumns;
 import android.view.WindowManager;
 import android.view.View;
@@ -51,7 +57,7 @@ import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
 public class MainActivity extends Activity {
-    private static final int REQ_PICK = 1, REQ_SAVE = 2, REQ_GALLERY = 3, REQ_CAMERA = 4, REQ_FILE = 5, REQ_NOTIF = 6, REQ_BKP_SAVE = 7, REQ_BKP_OPEN = 8, REQ_DL = 9;
+    private static final int REQ_PICK = 1, REQ_SAVE = 2, REQ_GALLERY = 3, REQ_CAMERA = 4, REQ_FILE = 5, REQ_NOTIF = 6, REQ_BKP_SAVE = 7, REQ_BKP_OPEN = 8, REQ_DL = 9, REQ_TREE = 10;
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private String pendingData, pendingTag, pendingBackup;
@@ -262,6 +268,94 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void shareText(String t) {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_SEND);
+                i.setType("text/plain");
+                i.putExtra(Intent.EXTRA_TEXT, t);
+                startActivity(Intent.createChooser(i, "Compartilhar"));
+            });
+        }
+
+        @JavascriptInterface
+        public void setSnapshot(String json) {
+            try (FileOutputStream o = new FileOutputStream(new File(getFilesDir(), "snapshot.json"))) {
+                o.write(json.getBytes(StandardCharsets.UTF_8));
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void setAutoBackup(boolean on, int day, int h, int m) {
+            getSharedPreferences(AutoBackup.PREFS, 0).edit().putBoolean("on", on).putInt("day", day).putInt("h", h).putInt("m", m).apply();
+            AutoBackup.schedule(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String autoStatus() { return AutoBackup.status(MainActivity.this); }
+
+        @JavascriptInterface
+        public void pickBackupFolder() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+                i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                        | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION | Intent.FLAG_GRANT_PREFIX_URI_PERMISSION);
+                startActivityForResult(i, REQ_TREE);
+            });
+        }
+
+        @JavascriptInterface
+        public void backupNow() {
+            runOnUiThread(() -> {
+                try {
+                    Intent s = new Intent(MainActivity.this, AutoBackupService.class);
+                    if (Build.VERSION.SDK_INT >= 26) startForegroundService(s); else startService(s);
+                    toast("Fazendo backup... você será avisado");
+                } catch (Exception e) { toast("Não foi possível iniciar o backup"); }
+            });
+        }
+
+        @JavascriptInterface
+        public String health() {
+            try {
+                JSONObject o = new JSONObject();
+                NotificationManager nm = getSystemService(NotificationManager.class);
+                o.put("notif", nm.areNotificationsEnabled());
+                boolean ch = true;
+                if (Build.VERSION.SDK_INT >= 26) {
+                    NotificationChannel c = nm.getNotificationChannel(Reminders.CH);
+                    ch = c == null || c.getImportance() != NotificationManager.IMPORTANCE_NONE;
+                }
+                o.put("channel", ch);
+                AlarmManager am = (AlarmManager) getSystemService(ALARM_SERVICE);
+                o.put("exact", Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms());
+                o.put("battery", getSystemService(PowerManager.class).isIgnoringBatteryOptimizations(getPackageName()));
+                o.put("brand", Build.MANUFACTURER.toLowerCase());
+                o.put("model", Build.MODEL);
+                return o.toString();
+            } catch (Exception e) { return "{}"; }
+        }
+
+        @JavascriptInterface
+        public void openSettings(String kind) {
+            runOnUiThread(() -> {
+                Uri pkg = Uri.parse("package:" + getPackageName());
+                try {
+                    Intent i = null;
+                    switch (kind) {
+                        case "notif": i = new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()); break;
+                        case "channel": i = new Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, getPackageName()).putExtra(Settings.EXTRA_CHANNEL_ID, Reminders.CH); break;
+                        case "battery": i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg); break;
+                        case "exact": if (Build.VERSION.SDK_INT >= 31) i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, pkg); break;
+                        default: i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg);
+                    }
+                    if (i != null) startActivity(i);
+                } catch (Exception e) {
+                    try { startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)); } catch (Exception ignored) {}
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void setBars(String bg, String nav, boolean light) {
             runOnUiThread(() -> {
                 try {
@@ -384,21 +478,7 @@ public class MainActivity extends Activity {
     }
 
     private void writeZip(Uri uri, String json) throws IOException {
-        try (ZipOutputStream z = new ZipOutputStream(new BufferedOutputStream(getContentResolver().openOutputStream(uri)))) {
-            z.putNextEntry(new ZipEntry("dados.json"));
-            z.write(json.getBytes(StandardCharsets.UTF_8));
-            z.closeEntry();
-            for (String d : new String[]{"portfolio", "files"}) {
-                File[] fs = new File(getFilesDir(), d).listFiles();
-                if (fs == null) continue;
-                for (File x : fs) {
-                    if (!x.isFile()) continue;
-                    z.putNextEntry(new ZipEntry(d + "/" + x.getName()));
-                    try (InputStream in = new FileInputStream(x)) { copy(in, z); }
-                    z.closeEntry();
-                }
-            }
-        }
+        BackupUtil.write(this, getContentResolver().openOutputStream(uri), json);
     }
 
     private String readZip(Uri uri) throws IOException {
@@ -455,6 +535,18 @@ public class MainActivity extends Activity {
                 try { js("window.onBackupRestored&&onBackupRestored(" + JSONObject.quote(readZip(uri)) + ")"); }
                 catch (Exception e) { runOnUiThread(() -> toast("Backup inválido ou corrompido")); }
             }).start();
+        } else if (req == REQ_TREE && uri != null) {
+            try {
+                getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+                String nm = null;
+                Uri doc = DocumentsContract.buildDocumentUriUsingTree(uri, DocumentsContract.getTreeDocumentId(uri));
+                try (Cursor q = getContentResolver().query(doc, new String[]{DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+                    if (q != null && q.moveToFirst()) nm = q.getString(0);
+                }
+                getSharedPreferences(AutoBackup.PREFS, 0).edit().putString("tree", uri.toString()).putString("folder", nm == null ? "escolhida" : nm).apply();
+                js("window.onAutoStatus&&onAutoStatus()");
+                toast("Pasta escolhida!");
+            } catch (Exception e) { toast("Não consegui usar essa pasta"); }
         } else if (req == REQ_GALLERY || req == REQ_CAMERA || req == REQ_FILE) {
             final String tag = pendingTag;
             final Uri src = req == REQ_CAMERA ? (res == RESULT_OK ? cameraUri : null) : uri;

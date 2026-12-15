@@ -192,6 +192,10 @@ nav button.on span{filter:drop-shadow(0 0 6px var(--pur))}
 .det summary{cursor:pointer;font-size:14px;color:var(--mut)}
 .det .row2{margin-top:10px}
 .menu .sub2{font-size:12px;color:var(--mut);margin-top:2px}
+.note{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:14px;padding:12px;margin-bottom:9px;cursor:pointer}
+.note .nt{font-weight:700;font-size:15px;word-break:break-word}
+.note .nb{font-size:13px;color:var(--mut);margin-top:4px;white-space:pre-wrap;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sheet h2 span{display:flex;gap:8px}
 </style>
 </head>
 <body>
@@ -226,7 +230,7 @@ nav button.on span{filter:drop-shadow(0 0 6px var(--pur))}
   <nav>
     <button data-v="list" class="on" onclick="go('list')"><span>📋</span>Tarefas</button>
     <button data-v="cal" onclick="go('cal')"><span>📅</span>Calendário</button>
-    <button data-v="focus" onclick="go('focus')"><span>🍅</span>Foco</button>
+    <button data-v="focus" onclick="go('focus')"><span>⏱️</span>Foco</button>
     <button data-v="port" onclick="go('port')"><span>📸</span>Portfólio</button>
     <button data-v="more" onclick="go('more')"><span>☰</span>Mais</button>
   </nav>
@@ -251,7 +255,7 @@ if(!subjects){subjects=[['Matemática','#3b82f6'],['Português','#a855f7'],['His
 let stats=store.get('stats',{xp:0,done:0});
 let ui={psubj:'all',view:'list',filter:'pend',subj:'all',q:'',calM:null,calSel:null};
 let deleted=store.get('deleted',{});
-function save(){stats.upd=Date.now();store.set('tasks',tasks);store.set('subjects',subjects);store.set('stats',stats);store.set('deleted',deleted);store.set('schedule',schedule);if(typeof syncSoon==='function')syncSoon();schedSoon()}
+function save(){stats.upd=Date.now();store.set('tasks',tasks);store.set('subjects',subjects);store.set('stats',stats);store.set('deleted',deleted);store.set('schedule',schedule);store.set('notes',notes);if(typeof syncSoon==='function')syncSoon();schedSoon()}
 function markDel(id){deleted[id]=Date.now()}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -315,9 +319,9 @@ function gainXP(t,sign){const before=lvlOf(stats.xp);let v=(XP_T[t.type]||10)+(t
 
 /* ========== RENDER ========== */
 function go(v){ui.view=v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===(NAVOF[v]||v)));render();window.scrollTo(0,0)}
-const NAVOF={sched:'more',exams:'more',subj:'more',prof:'more'};
-const FABV={list:1,cal:1,port:1,sched:1,exams:1};
-function render(){drawXP();({list:renderList,cal:renderCal,subj:renderSubj,prof:renderProf,port:renderPort,focus:renderFocus,more:renderMore,sched:renderSched,exams:renderExams})[ui.view]();
+const NAVOF={sched:'more',exams:'more',subj:'more',prof:'more',notes:'more'};
+const FABV={list:1,cal:1,port:1,sched:1,exams:1,notes:1};
+function render(){drawXP();({list:renderList,cal:renderCal,subj:renderSubj,prof:renderProf,port:renderPort,focus:renderFocus,more:renderMore,sched:renderSched,exams:renderExams,notes:renderNotes})[ui.view]();
   if(NAVOF[ui.view])document.getElementById('view').insertAdjacentHTML('afterbegin','<button class="back" onclick="go(\'more\')">← Mais</button>');
   document.querySelector('.fab').style.display=FABV[ui.view]?'':'none'}
 const subjOf=id=>subjects.find(s=>s.id===id);
@@ -394,7 +398,7 @@ function renderSubj(){
 
 const ACH=[['🥚','Primeira missão',()=>stats.done>=1],['🔥','10 concluídas',()=>stats.done>=10],['💎','50 concluídas',()=>stats.done>=50],
   ['👑','100 concluídas',()=>stats.done>=100],['⭐','Nível 5',()=>lvlOf(stats.xp)>=5],['🚀','Nível 10',()=>lvlOf(stats.xp)>=10],
-  ['🛡️','Zero atrasos',()=>tasks.length>0&&!tasks.some(isLate)],['📚','5 matérias',()=>subjects.length>=5],['⚔️','Prova vencida',()=>tasks.some(t=>t.type==='prova'&&t.done)],['🍅','Primeiro foco',()=>sessions.length>=1],['🧠','10h de foco',()=>sessions.reduce((a,x)=>a+x.min,0)>=600],['🗓️','Horário montado',()=>schedule.length>=5]];
+  ['🛡️','Zero atrasos',()=>tasks.length>0&&!tasks.some(isLate)],['📚','5 matérias',()=>subjects.length>=5],['⚔️','Prova vencida',()=>tasks.some(t=>t.type==='prova'&&t.done)],['⏱️','Primeiro foco',()=>sessions.length>=1],['🧠','10h de foco',()=>sessions.reduce((a,x)=>a+x.min,0)>=600],['🗓️','Horário montado',()=>schedule.length>=5]];
 function renderProf(){
   const l=lvlOf(stats.xp),total=tasks.length,dn=tasks.filter(t=>t.done).length;
   const by=subjects.map(s=>({s,n:tasks.filter(t=>t.subject===s.id).length,d:tasks.filter(t=>t.subject===s.id&&t.done).length})).filter(x=>x.n);
@@ -459,7 +463,7 @@ function drawCols(){document.getElementById('s_col').innerHTML=COLORS.map(c=>`<i
 function saveSubj(){sdraft.name=document.getElementById('s_name').value.trim();if(!sdraft.name)return toast('⚠️ Digite o nome');sdraft.upd=Date.now();
   if(sdraft.id){Object.assign(subjOf(sdraft.id),sdraft)}else{sdraft.id=uid();subjects.push(sdraft)}save();closeModal();render()}
 function delSubj(){const n=tasks.filter(t=>t.subject===sdraft.id).length;if(!confirm(n?`Excluir matéria? ${n} tarefa(s) ficarão sem matéria.`:'Excluir matéria?'))return;
-  markDel(sdraft.id);schedule.forEach(c=>{if(c.subject===sdraft.id){c.subject='';c.upd=Date.now()}});portfolio.forEach(p=>{if(p.subject===sdraft.id)p.subject=''});savePort();subjects=subjects.filter(s=>s.id!==sdraft.id);tasks.forEach(t=>{if(t.subject===sdraft.id){t.subject='';t.upd=Date.now()}});if(ui.subj===sdraft.id)ui.subj='all';if(ui.psubj===sdraft.id)ui.psubj='all';save();closeModal();render()}
+  markDel(sdraft.id);notes.forEach(n=>{if(n.subject===sdraft.id){n.subject='';n.upd=Date.now()}});schedule.forEach(c=>{if(c.subject===sdraft.id){c.subject='';c.upd=Date.now()}});portfolio.forEach(p=>{if(p.subject===sdraft.id)p.subject=''});savePort();subjects=subjects.filter(s=>s.id!==sdraft.id);tasks.forEach(t=>{if(t.subject===sdraft.id){t.subject='';t.upd=Date.now()}});if(ui.subj===sdraft.id)ui.subj='all';if(ui.psubj===sdraft.id)ui.psubj='all';save();closeModal();render()}
 
 /* ========== MENU ========== */
 function openMenu(){modal(`<h2>⚙️ Configurações<button class="icobtn" onclick="closeModal()">✕</button></h2><div class="menu">
@@ -469,7 +473,7 @@ function openMenu(){modal(`<h2>⚙️ Configurações<button class="icobtn" oncl
   <div class="it" onclick="document.getElementById('importFile').click()"><span>📥</span>Importar backup</div>
   <div class="it" onclick="clearDone()"><span>🧹</span>Apagar tarefas concluídas</div>
   <div class="it" onclick="resetAll()" style="border-color:var(--bad);color:var(--bad)"><span>💣</span>Apagar tudo e redefinir</div></div>
-  <p style="text-align:center;color:var(--mut);font-size:12px;margin-top:10px">Agenda Gamer v1.3 · dados salvos só neste aparelho</p>`)}
+  <p style="text-align:center;color:var(--mut);font-size:12px;margin-top:10px">Agenda Gamer v1.4 · dados salvos só neste aparelho</p>`)}
 function changePass(){modal(`<h2>🔑 Trocar senha<button class="icobtn" onclick="closeModal()">✕</button></h2>
   <div class="f"><label>Senha atual</label><input id="p0" type="password" inputmode="numeric" maxlength="4"></div>
   <div class="f"><label>Nova senha (4 dígitos)</label><input id="p1" type="password" inputmode="numeric" maxlength="4"></div>
@@ -500,7 +504,7 @@ async function gh(path,opt={}){const c=syncCfg();const r=await fetch(API+path,{.
   if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return r.json()}
 function mergeList(a,b,del){const m={};[...a,...b].forEach(x=>{const o=m[x.id];if(!o||(x.upd||0)>(o.upd||0))m[x.id]=x});
   return Object.values(m).filter(x=>!(del[x.id]&&del[x.id]>=(x.upd||0)))}
-function payload(){return JSON.stringify({app:'agendaGamer',v:1,tasks,subjects,stats,deleted,schedule})}
+function payload(){return JSON.stringify({app:'agendaGamer',v:1,tasks,subjects,stats,deleted,schedule,notes})}
 async function findOrCreateGist(){
   for(let page=1;page<=5;page++){const L=await gh('/gists?per_page=100&page='+page);const g=L.find(x=>x.files&&x.files[GFILE]);if(g)return g.id;if(L.length<100)break}
   const g=await gh('/gists',{method:'POST',body:JSON.stringify({public:false,description:'Agenda Gamer – sincronização',files:{[GFILE]:{content:payload()}}})});return g.id}
@@ -508,12 +512,12 @@ async function syncNow(silent){
   const c=syncCfg();if(!c.token||syncing||!navigator.onLine)return;syncing=true;setSyncState('🔄 Sincronizando...');
   try{
     if(!c.gist){c.gist=await findOrCreateGist();store.set('sync',c)}
-    const g=await gh('/gists/'+c.gist);let remote={tasks:[],subjects:[],stats:{xp:0,done:0},deleted:{},schedule:[]};
+    const g=await gh('/gists/'+c.gist);let remote={tasks:[],subjects:[],stats:{xp:0,done:0},deleted:{},schedule:[],notes:[]};
     const f=g.files[GFILE];if(f){let txt=f.content;if(f.truncated)txt=await (await fetch(f.raw_url)).text();try{remote={...remote,...JSON.parse(txt)}}catch(_){}}
     const before=payload();
     const del={...remote.deleted};Object.entries(deleted).forEach(([k,v])=>{if(!del[k]||v>del[k])del[k]=v});
     const cut=Date.now()-90*864e5;Object.keys(del).forEach(k=>{if(del[k]<cut)delete del[k]});
-    deleted=del;schedule=mergeList(schedule,remote.schedule||[],del);store.set('schedule',schedule);tasks=mergeList(tasks,remote.tasks||[],del);subjects=mergeList(subjects,remote.subjects||[],del);
+    deleted=del;schedule=mergeList(schedule,remote.schedule||[],del);store.set('schedule',schedule);notes=mergeList(notes,remote.notes||[],del);store.set('notes',notes);tasks=mergeList(tasks,remote.tasks||[],del);subjects=mergeList(subjects,remote.subjects||[],del);
     if(remote.stats&&(remote.stats.upd||0)>(stats.upd||0))stats=remote.stats;
     store.set('tasks',tasks);store.set('subjects',subjects);store.set('stats',stats);store.set('deleted',deleted);
     const after=payload();
@@ -545,7 +549,7 @@ function openLink(u){if(window.Android&&Android.openUrl)Android.openUrl(u);else 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncNow(true)});
 
 /* ========== PERFIL, TEMAS, LEMBRETES, BIOMETRIA, ANEXOS, PORTFÓLIO ========== */
-let cfg=Object.assign({theme:'roxo',name:'Player',avatar:'🎮',remDefault:1440,daily:false,dailyTime:'07:30',bio:false,asked:false,pomo:{f:25,s:5,l:15},keepOn:true,widgetTitles:true,lastBackup:0},store.get('cfg',{}));
+let cfg=Object.assign({theme:'roxo',name:'Player',avatar:'🎮',remDefault:1440,daily:false,dailyTime:'07:30',bio:false,asked:false,pomo:{f:25,s:5,l:15},keepOn:true,widgetTitles:true,lastBackup:0,auto:{on:false,day:0,time:'20:00'}},store.get('cfg',{}));
 function saveCfg(){store.set('cfg',cfg);schedSoon()}
 const THEMES={roxo:['Neon Roxo','#a855f7','#3b82f6'],oceano:['Oceano','#22d3ee','#3b82f6'],matrix:['Matrix','#22c55e','#14b8a6'],rosa:['Cyber Rosa','#ec4899','#8b5cf6'],fogo:['Fogo','#f97316','#ef4444'],claro:['Claro','#7c3aed','#2563eb']};
 const AVS=['🎮','👾','🕹️','🦊','🐱','🐼','🦁','🐉','🚀','⚡','🔥','👑','🧠','🤖','🦄','🌟','🎯','🛡️'];
@@ -560,7 +564,7 @@ function openLook(){modal(`<h2>🎨 Aparência e perfil<button class="icobtn" on
 function menuExtra(){return `<div class="it" onclick="openLook()"><span>🎨</span>Aparência e perfil</div>`
   +(IS_AND?`<div class="it" onclick="openRem()"><span>🔔</span>Lembretes e notificações</div>`:'')
   +(bioOK()?`<div class="it" onclick="toggleBio()"><span>👆</span>Biometria<small style="margin-left:auto;color:var(--mut)">${cfg.bio?'✅ ligada':'desligada'}</small></div>`:'')
-  +(IS_AND?`<div class="it" onclick="backupZip()"><span>📦</span>Backup completo com fotos<small style="margin-left:auto;color:var(--mut)">${cfg.lastBackup?'último: '+new Date(cfg.lastBackup).toLocaleDateString('pt-BR'):'nunca feito'}</small></div><div class="it" onclick="restoreZip()"><span>📥</span>Restaurar backup completo</div>`:'')}
+  +(IS_AND?`<div class="it" onclick="backupZip()"><span>📦</span>Backup completo com fotos<small style="margin-left:auto;color:var(--mut)">${cfg.lastBackup?'último: '+new Date(cfg.lastBackup).toLocaleDateString('pt-BR'):'nunca feito'}</small></div><div class="it" onclick="restoreZip()"><span>📥</span>Restaurar backup completo</div><div class="it" onclick="openAuto()"><span>🔄</span>Backup automático semanal<small style="margin-left:auto;color:var(--mut)">${cfg.auto.on?'✅ ligado':'desligado'}</small></div><div class="it" onclick="openSafe()"><span>🛡️</span>Modo não perder nada</div>`:'')}
 
 /* biometria */
 const bioOK=()=>IS_AND&&!!Android.bioAvailable&&Android.bioAvailable();
@@ -580,7 +584,7 @@ function scheduleAll(){const now=Date.now(),L=[];
   if(cfg.daily){const [hh,mm]=cfg.dailyTime.split(':');for(let i=0;i<14;i++){const d=new Date();d.setDate(d.getDate()+i);d.setHours(+hh,+mm,0,0);const at=d.getTime();if(at<=now)continue;
     const ts=tasks.filter(t=>!t.done&&t.due===ymd(d));if(!ts.length)continue;
     L.push({id:numId('d'+ymd(d)),at,title:`☀️ Hoje: ${ts.length} tarefa${ts.length>1?'s':''}`,text:ts.slice(0,4).map(t=>t.title).join(' · ')+(ts.length>4?' …':'')})}}
-  L.sort((a,b)=>a.at-b.at);Android.scheduleAll(JSON.stringify(L.slice(0,150)));pushWidget()}
+  L.sort((a,b)=>a.at-b.at);Android.scheduleAll(JSON.stringify(L.slice(0,150)));pushWidget();applyAuto();if(cfg.auto&&cfg.auto.on)pushSnapshot()}
 function openRem(){const en=Android.notifEnabled();modal(`<h2>🔔 Lembretes<button class="icobtn" onclick="closeModal()">✕</button></h2>
   <div class="subj"><span class="nm">Notificações</span><b>${en?'✅ permitidas':'❌ bloqueadas'}</b></div>
   ${en?'':`<button class="btn g" style="margin-bottom:10px" onclick="Android.requestNotifPerm();setTimeout(openRem,2500)">Permitir notificações</button>`}
@@ -609,8 +613,8 @@ function finishAtt(){if(IS_AND){(draft._rm||[]).forEach(p=>Android.deleteFile(p)
   if(draft.rem!==''&&draft.rem!=null&&!cfg.asked){cfg.asked=true;saveCfg();Android.requestNotifPerm()}}delete draft._rm;window._onClose=null}
 
 /* portfólio */
-function savePort(){store.set('portfolio',portfolio)}
-function fabAct(){ui.view==='port'?openPort():ui.view==='sched'?openClass():ui.view==='exams'?openTask(null,null,'prova'):openTask()}
+function savePort(){store.set('portfolio',portfolio);schedSoon()}
+function fabAct(){ui.view==='port'?openPort():ui.view==='sched'?openClass():ui.view==='exams'?openTask(null,null,'prova'):ui.view==='notes'?openNote():openTask()}
 function portCard(p){const s=subjOf(p.subject),c=s?s.color:'#6b7280';
   return `<div class="pcard" onclick="viewPort('${p.id}')"><img class="im" loading="lazy" src="${FILES+p.path}" onerror="this.style.opacity=.2"><div class="pb">${s?`<span class="tag sub" style="--c:${c}">${esc(s.name)}</span>`:''}<div class="pd">${esc(p.desc)||'<i style="color:var(--mut)">sem descrição</i>'}</div><div class="dt">📅 ${fmtDate(p.date)}</div></div></div>`}
 function renderPort(){
@@ -669,6 +673,9 @@ function nextExam(){return tasks.filter(t=>t.type==='prova'&&!t.done&&t.due&&day
 function classNow(){const d=new Date().getDay(),n=nowHM();const c=schedule.filter(x=>x.day===d&&x.end>n).sort((a,b)=>a.start<b.start?-1:1)[0];return c?{c,now:c.start<=n}:null}
 function bannersHTML(){let h='';const e=nextExam(),k=classNow();
   if(k){const s=subjOf(k.c.subject);h+=`<div class="banner" onclick="go('sched')">📚 ${k.now?'<b>Agora</b>':'Próxima aula'}: ${esc(s?s.name:'Aula')} · ${k.c.start}–${k.c.end}${k.c.room?' · sala '+esc(k.c.room):''}</div>`}
+  if(IS_AND){const hc=healthC(),crit=hc.notif===false||hc.channel===false||hc.exact===false;
+    if(crit)h+=`<div class="banner hot" onclick="openSafe()">🛡️ Seus lembretes podem não chegar. Toque para ajustar</div>`;
+    else if(hc.battery===false&&!cfg.safeSeen)h+=`<div class="banner" onclick="openSafe()">🛡️ Evite perder avisos: veja o Modo não perder nada</div>`}
   if(e){const s=subjOf(e.subject),n=dayDiff(e.due);h+=`<div class="banner ${n<=2?'hot':''}" onclick="go('exams')">⚔️ Próxima prova: <b>${esc(s?s.name:e.title)}</b> ${dleft(n)}</div>`}
   return h}
 
@@ -676,6 +683,7 @@ function bannersHTML(){let h='';const e=nextExam(),k=classNow();
 function renderMore(){const e=nextExam();
   document.getElementById('view').innerHTML=`<div class="menu" style="margin-top:6px">
   <div class="it" onclick="go('sched')"><span>🗓️</span><div style="flex:1">Horário de aulas<div class="sub2">${schedule.length} aula(s) cadastrada(s)</div></div>›</div>
+  <div class="it" onclick="go('notes')"><span>📝</span><div style="flex:1">Bloco de notas<div class="sub2">${notes.length} nota(s)</div></div>›</div>
   <div class="it" onclick="go('exams')"><span>⚔️</span><div style="flex:1">Provas<div class="sub2">${e?'próxima '+dleft(dayDiff(e.due)):'nenhuma marcada'}</div></div>›</div>
   <div class="it" onclick="go('subj')"><span>📚</span><div style="flex:1">Matérias<div class="sub2">${subjects.length} matéria(s)</div></div>›</div>
   <div class="it" onclick="go('prof')"><span>🏆</span><div style="flex:1">Perfil e conquistas<div class="sub2">Nível ${lvlOf(stats.xp)} · ${stats.xp} XP</div></div>›</div></div>`}
@@ -715,10 +723,10 @@ function delClass(){if(!confirm('Excluir esta aula?'))return;markDel(cdraft.id);
 /* foco: pomodoro, cronômetro, temporizador */
 const RING=2*Math.PI*96;
 const ring=(id,sub)=>`<div class="ringw"><svg viewBox="0 0 220 220" width="240" height="240"><defs><linearGradient id="g_${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--pur)"/><stop offset="1" style="stop-color:var(--blu)"/></linearGradient></defs><circle cx="110" cy="110" r="96" fill="none" stroke="var(--card2)" stroke-width="12"/><circle id="${id}_arc" cx="110" cy="110" r="96" fill="none" stroke="url(#g_${id})" stroke-width="12" stroke-linecap="round" stroke-dasharray="${RING}" stroke-dashoffset="0" transform="rotate(-90 110 110)"/></svg><div class="ringt"><div class="big mono" id="${id}_t">00:00</div><div class="sm" id="${id}_s">${sub||''}</div></div></div>`;
-function renderFocus(){const tabs=[['pomo','🍅 Pomodoro'],['sw','⏱️ Cronômetro'],['tm','⏳ Temporizador']];
+function renderFocus(){const tabs=[['pomo','⏱️ Pomodoro'],['sw','⏲️ Cronômetro'],['tm','⏳ Temporizador']];
   document.getElementById('view').innerHTML=`<div class="chips" style="margin-top:4px">${tabs.map(([k,l])=>`<button class="chip ${ui.ftab===k?'on':''}" onclick="ui.ftab='${k}';render()">${l}</button>`).join('')}</div>${({pomo:pomoHTML,sw:swHTML,tm:tmHTML})[ui.ftab]()}`;drawTimers()}
 const pomoDur=ph=>{const c=cfg.pomo||{f:25,s:5,l:15};return (ph==='foco'?c.f:ph==='curta'?c.s:c.l)*60000};
-const PNAME={foco:'🍅 Foco',curta:'☕ Pausa curta',longa:'🛋️ Pausa longa'};
+const PNAME={foco:'⏱️ Foco',curta:'☕ Pausa curta',longa:'🛋️ Pausa longa'};
 function askNotif(){if(IS_AND&&!cfg.asked){cfg.asked=true;saveCfg();Android.requestNotifPerm()}}
 function pomoHTML(){const p=tmr.pomo,k=p.phase==='longa'?4:p.cycle%4,a=studyStats();
   return `${ring('po')}<div class="dots4">${[0,1,2,3].map(i=>`<i class="${i<k?'on':''}"></i>`).join('')}</div>
@@ -729,7 +737,7 @@ function pomoHTML(){const p=tmr.pomo,k=p.phase==='longa'?4:p.cycle%4,a=studyStat
     ${[['f','Foco'],['s','Pausa'],['l','Longa']].map(([k2,l])=>`<div class="f"><label>${l}</label><input type="number" min="1" max="180" value="${cfg.pomo[k2]}" onchange="setPomo('${k2}',this.value)"></div>`).join('')}</div>
     <div class="sw" style="margin:10px 0 0"><span>Manter a tela ligada</span><input type="checkbox" ${cfg.keepOn!==false?'checked':''} onchange="cfg.keepOn=this.checked;saveCfg()"></div></details>`}
 function setPomo(k,v){v=Math.max(1,Math.min(180,+v||1));cfg.pomo[k]=v;saveCfg();const p=tmr.pomo;if(!p.running&&!p.tot){p.left=pomoDur(p.phase);saveT();drawTimers()}}
-function armPomo(){if(!IS_AND||!Android.timerAlarm)return;const p=tmr.pomo;Android.timerAlarm(TID.pomo,p.endAt,p.phase==='foco'?'🍅 Foco concluído!':'☕ Pausa terminou',p.phase==='foco'?'Hora de uma pausa. Você mandou bem!':'Bora voltar ao foco!')}
+function armPomo(){if(!IS_AND||!Android.timerAlarm)return;const p=tmr.pomo;Android.timerAlarm(TID.pomo,p.endAt,p.phase==='foco'?'⏱️ Foco concluído!':'☕ Pausa terminou',p.phase==='foco'?'Hora de uma pausa. Você mandou bem!':'Bora voltar ao foco!')}
 function cancelAlarm(k){if(IS_AND&&Android.timerCancel)Android.timerCancel(TID[k])}
 function pomoToggle(){const p=tmr.pomo;
   if(p.running){p.left=Math.max(0,p.endAt-Date.now());p.running=false;p.endAt=0;cancelAlarm('pomo')}
@@ -741,7 +749,7 @@ function finishPhase(done){const p=tmr.pomo;
   if(p.phase==='foco'){
     if(done){const min=Math.max(1,Math.round((p.tot||pomoDur('foco'))/60000)),xp=Math.round(min*.6),b=lvlOf(stats.xp);
       sessions.push({id:uid(),ts:Date.now(),subj:p.subj,min});sessions=sessions.slice(-800);store.set('sessions',sessions);stats.xp+=xp;p.cycle++;save();
-      toast(lvlOf(stats.xp)>b?`🎉 LEVEL UP! Nível ${lvlOf(stats.xp)}`:`🍅 Foco concluído! +${xp} XP`)}
+      toast(lvlOf(stats.xp)>b?`🎉 LEVEL UP! Nível ${lvlOf(stats.xp)}`:`⏱️ Foco concluído! +${xp} XP`)}
     p.phase=(done&&p.cycle%4===0)?'longa':'curta'}
   else{p.phase='foco';if(done)toast('☕ Pausa terminou. Bora focar!')}
   p.running=false;p.endAt=0;p.tot=0;p.left=pomoDur(p.phase);saveT();if(ui.view==='focus')render();drawXP()}
@@ -793,13 +801,98 @@ function pushWidget(){if(!IS_AND||!Android.setWidgetData)return;
 function dlPort(id){const p=portfolio.find(x=>x.id===id),s=subjOf(p.subject);
   const nm=(s?s.name:'foto').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-');
   Android.download(p.path,`portfolio-${nm}-${p.date||today()}-${p.id.slice(-4)}.jpg`)}
-function backupZip(){Android.exportBackup(JSON.stringify({app:'agendaGamer',v:2,tasks,subjects,stats,deleted,schedule,portfolio,sessions,cfg}),'agenda-gamer-completo-'+today()+'.zip')}
+function snapJSON(){return JSON.stringify({app:'agendaGamer',v:2,tasks,subjects,stats,deleted,schedule,portfolio,sessions,notes,cfg})}
+function backupZip(){Android.exportBackup(snapJSON(),'agenda-gamer-completo-'+today()+'.zip')}
 window.onBackupSaved=()=>{cfg.lastBackup=Date.now();saveCfg();toast('📦 Backup salvo!')};
 function restoreZip(){if(!confirm('Restaurar um backup completo? Os dados atuais serão substituídos (as fotos do backup são adicionadas).'))return;Android.importBackup()}
 window.onBackupRestored=str=>{try{const d=JSON.parse(str);if(d.app!=='agendaGamer'||!Array.isArray(d.tasks))throw 0;const nw=Date.now();
-  tasks=d.tasks;subjects=d.subjects||subjects;stats=d.stats||stats;deleted=d.deleted||{};schedule=d.schedule||[];portfolio=d.portfolio||[];sessions=d.sessions||[];
+  tasks=d.tasks;subjects=d.subjects||subjects;stats=d.stats||stats;deleted=d.deleted||{};schedule=d.schedule||[];portfolio=d.portfolio||[];sessions=d.sessions||[];notes=d.notes||[];notes.forEach(x=>x.upd=nw);
   tasks.forEach(t=>t.upd=nw);subjects.forEach(x=>x.upd=nw);schedule.forEach(x=>x.upd=nw);stats.upd=nw;if(d.cfg)cfg=Object.assign(cfg,d.cfg);
   store.set('sessions',sessions);savePort();saveCfg();save();closeModal();applyTheme();render();toast('📥 Backup restaurado!')}catch(e){toast('❌ Backup inválido')}};
+
+/* ========== v1.4: NOTAS, BACKUP AUTOMÁTICO, NÃO PERDER NADA ========== */
+let notes=store.get('notes',[]);
+const NCOLORS=['#a855f7','#3b82f6','#22d3ee','#22c55e','#f59e0b','#ec4899','#ef4444'];
+ui.nsubj='all';ui.nq='';
+const DAYF=['Domingo','Segunda-feira','Terça-feira','Quarta-feira','Quinta-feira','Sexta-feira','Sábado'];
+function notesListHTML(){let L=notes.slice();
+  if(ui.nsubj!=='all')L=L.filter(n=>n.subject===ui.nsubj);
+  if(ui.nq){const q=ui.nq.toLowerCase();L=L.filter(n=>((n.title||'')+' '+(n.body||'')).toLowerCase().includes(q))}
+  L.sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)||(b.upd||0)-(a.upd||0));
+  return L.length?L.map(n=>{const s=subjOf(n.subject);
+    return `<div class="note" style="--c:${n.color||NCOLORS[0]}" onclick="openNote('${n.id}')"><div class="nt">${n.pin?'📌 ':''}${esc(n.title)||'<i style="color:var(--mut)">Sem título</i>'}</div>${n.body?`<div class="nb">${esc(n.body)}</div>`:''}
+    <div class="tm">${s?`<span class="tag sub" style="--c:${s.color}">${esc(s.name)}</span>`:''}<span class="tag">✏️ ${new Date(n.upd||Date.now()).toLocaleDateString('pt-BR')}</span></div></div>`}).join('')
+   :`<div class="empty"><div>📝</div>${notes.length?'Nenhuma nota encontrada.':'Nenhuma nota ainda.<br>Toque no + para criar a primeira.'}</div>`}
+function renderNotes(){
+  document.getElementById('view').innerHTML=`<div class="search" style="margin-top:4px"><input placeholder="🔍 Buscar nas notas..." value="${esc(ui.nq)}" oninput="ui.nq=this.value;document.getElementById('nl').innerHTML=notesListHTML()"></div>
+  <div class="chips"><button class="chip ${ui.nsubj==='all'?'on':''}" onclick="ui.nsubj='all';render()">Todas · ${notes.length}</button>${subjects.map(s=>`<button class="chip ${ui.nsubj===s.id?'on':''}" style="${ui.nsubj===s.id?'':'border-color:'+s.color}" onclick="ui.nsubj='${s.id}';render()">${esc(s.name)} · ${notes.filter(n=>n.subject===s.id).length}</button>`).join('')}</div>
+  <div id="nl">${notesListHTML()}</div>`}
+let ndraft=null,nTimer;
+function openNote(id){const n=id?notes.find(x=>x.id===id):null;
+  ndraft=n?{...n}:{id:null,title:'',body:'',color:NCOLORS[0],pin:false,subject:ui.nsubj!=='all'?ui.nsubj:'',created:Date.now(),upd:Date.now()};
+  modal(`<h2>📝 ${n?'Nota':'Nova nota'}<span><button class="icobtn" id="n_pin" onclick="togPin()">${ndraft.pin?'📌':'📍'}</button><button class="icobtn" onclick="closeModal()">✕</button></span></h2>
+  <div class="f"><input id="n_title" maxlength="80" placeholder="Título" value="${esc(ndraft.title)}" oninput="ndraft.title=this.value;noteDirty()" style="font-weight:700;font-size:17px"></div>
+  <div class="f"><textarea id="n_body" placeholder="Escreva aqui..." style="min-height:38vh" oninput="ndraft.body=this.value;noteDirty()">${esc(ndraft.body)}</textarea></div>
+  <div class="row2"><div class="f"><label>Matéria</label><select onchange="ndraft.subject=this.value;noteDirty()"><option value="">— Nenhuma —</option>${subjects.map(s=>`<option value="${s.id}" ${s.id===ndraft.subject?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
+    <div class="f"><label>Cor</label><div class="colors" id="n_col"></div></div></div>
+  <div id="n_status" style="font-size:12px;color:var(--mut);text-align:center;margin-bottom:8px">As alterações são salvas sozinhas</div>
+  <div class="btns">${IS_AND?`<button class="btn g" onclick="shareNote()">📤 Compartilhar</button>`:''}${n?`<button class="btn r" onclick="delNote()">🗑️ Excluir</button>`:''}</div>`);
+  drawNCol();window._onClose=flushNote;if(!n)setTimeout(()=>{const t=document.getElementById('n_title');t&&t.focus()},250)}
+function drawNCol(){const el=document.getElementById('n_col');if(el)el.innerHTML=NCOLORS.map(c=>`<i class="${c===ndraft.color?'on':''}" style="background:${c}" onclick="ndraft.color='${c}';drawNCol();noteDirty()"></i>`).join('')}
+function togPin(){ndraft.pin=!ndraft.pin;document.getElementById('n_pin').textContent=ndraft.pin?'📌':'📍';noteDirty()}
+function noteDirty(){clearTimeout(nTimer);const st=document.getElementById('n_status');if(st)st.textContent='✏️ Editando...';nTimer=setTimeout(noteSave,500)}
+function noteSave(){clearTimeout(nTimer);const d=ndraft;if(!d)return;
+  if(!d.id){if(!d.title.trim()&&!d.body.trim())return;d.id=uid();d.upd=Date.now();notes.push(d)}
+  else{const i=notes.findIndex(x=>x.id===d.id);if(i<0)return;d.upd=Date.now();notes[i]=d}
+  save();const st=document.getElementById('n_status');if(st)st.textContent='✅ Salvo'}
+function flushNote(){noteSave();ndraft=null;render()}
+function delNote(){if(!confirm('Excluir esta nota?'))return;clearTimeout(nTimer);if(ndraft.id){markDel(ndraft.id);notes=notes.filter(x=>x.id!==ndraft.id)}ndraft=null;save();window._onClose=null;closeModal();render();toast('🗑️ Nota excluída')}
+function shareNote(){Android.shareText((ndraft.title?ndraft.title+'\n\n':'')+ndraft.body)}
+
+/* backup automático semanal */
+function pushSnapshot(){if(IS_AND&&Android.setSnapshot)Android.setSnapshot(snapJSON())}
+function applyAuto(){if(!IS_AND||!Android.setAutoBackup)return;const a=cfg.auto,[h,m]=(a.time||'20:00').split(':');Android.setAutoBackup(!!a.on,+a.day||0,+h,+m)}
+function autoSet(k,v){cfg.auto[k]=v;saveCfg();applyAuto();if(cfg.auto.on)pushSnapshot();
+  if(k==='on'&&v){let st={};try{st=JSON.parse(Android.autoStatus())}catch(e){}if(!st.folder)toast('📁 Agora escolha a pasta do backup')}}
+function autoNow(){pushSnapshot();Android.backupNow()}
+window.onAutoStatus=()=>{if(hasModal()&&window._autoOpen)openAuto()};
+function openAuto(){if(!IS_AND)return;window._autoOpen=true;window._onClose=()=>{window._autoOpen=false};
+  let st={};try{st=JSON.parse(Android.autoStatus())}catch(e){}const a=cfg.auto;
+  modal(`<h2>🔄 Backup automático<button class="icobtn" onclick="closeModal()">✕</button></h2>
+  <p style="color:var(--mut);font-size:13px;line-height:1.5;margin-bottom:12px">Uma vez por semana o app salva um arquivo .zip com tudo (tarefas, notas, fotos e anexos) na pasta que você escolher. Os 4 últimos ficam guardados.</p>
+  <div class="sw"><span>Ativar backup semanal</span><input type="checkbox" ${a.on?'checked':''} onchange="autoSet('on',this.checked)"></div>
+  <div class="row2"><div class="f"><label>Dia da semana</label><select onchange="autoSet('day',+this.value)">${DORDER.map(d=>`<option value="${d}" ${d===a.day?'selected':''}>${DAYF[d]}</option>`).join('')}</select></div>
+    <div class="f"><label>Horário</label><input type="time" value="${a.time}" onchange="autoSet('time',this.value||'20:00')"></div></div>
+  <button class="btn g" onclick="Android.pickBackupFolder()">📁 ${st.folder?'Pasta: '+esc(st.folder):'Escolher pasta'}</button>
+  <button class="btn" style="margin-top:8px" onclick="autoNow()">⚡ Fazer backup agora</button>
+  <div class="subj" style="margin-top:12px"><span class="nm" style="font-size:13px;word-break:break-all">${st.last?(st.ok?'✅ ':'❌ ')+new Date(st.last).toLocaleString('pt-BR')+' · '+esc(st.msg||''):'Nenhum backup automático feito ainda'}</span></div>
+  <p style="color:var(--mut);font-size:12px;line-height:1.5;margin-top:10px;text-align:center">Dica: escolha uma pasta que sincronize com o Google Drive ou outro serviço, para ter uma cópia fora do celular. O celular precisa estar ligado no horário marcado.</p>`)}
+
+/* modo não perder nada */
+function health(){try{return JSON.parse(Android.health())}catch(e){return {}}}
+let _hc={t:0,v:{}};function healthC(){if(Date.now()-_hc.t>20000)_hc={t:Date.now(),v:health()};return _hc.v}
+const BRAND_TIPS=[[/xiaomi|redmi|poco/,'Xiaomi/Redmi/POCO: em Segurança > Permissões > Início automático, ative o Agenda Gamer. Em Configurações do app > Economia de bateria, escolha "Sem restrições". Na tela de apps recentes, toque no ícone do app e use o cadeado.'],
+  [/samsung/,'Samsung: em Configurações > Bateria > Limites de uso em segundo plano, tire o Agenda Gamer de "Apps em suspensão" e "Suspensão profunda". Na bateria do app, escolha "Sem restrições".'],
+  [/huawei|honor/,'Huawei/Honor: em Bateria > Inicialização de apps, coloque o Agenda Gamer em "Gerenciar manualmente" e ative tudo.'],
+  [/oppo|realme|oneplus/,'Oppo/Realme/OnePlus: em Configurações do app > Uso de bateria, ative "Permitir atividade em segundo plano" e "Início automático".'],
+  [/vivo|iqoo/,'Vivo/iQOO: em Bateria > Consumo em segundo plano, escolha "Permitir alto consumo" e ative o "Início automático".']];
+function brandTip(b){const t=BRAND_TIPS.find(([r])=>r.test(b||''));return t?t[1]:'Em Configurações do app > Bateria, escolha "Sem restrições" e não force a parada do app.'}
+function openSafe(){if(!IS_AND)return;cfg.safeSeen=true;saveCfg();_hc.t=0;const h=health();window._safeOpen=true;window._onClose=()=>{window._safeOpen=false};
+  const row=(ok,t,sub,kind)=>`<div class="subj"><span style="font-size:20px">${ok?'✅':'❌'}</span><span class="nm">${t}<div class="sub2">${sub}</div></span>${ok?'':`<button class="btn g" style="width:auto;padding:8px 12px;margin:0" onclick="Android.openSettings('${kind}')">Corrigir</button>`}</div>`;
+  const all=h.notif&&h.channel&&h.exact&&h.battery;
+  modal(`<h2>🛡️ Modo não perder nada<button class="icobtn" onclick="closeModal()">✕</button></h2>
+  <div class="subj"><b style="font-size:14px">${all?'✅ Tudo certo! Seus avisos devem chegar.':'⚠️ Ajuste os itens abaixo para os avisos chegarem sempre.'}</b></div>
+  ${row(h.notif,'Notificações permitidas','O Android precisa deixar o app avisar você','notif')}
+  ${row(h.channel,'Canal "Lembretes" ligado','Não pode estar silenciado nem bloqueado','channel')}
+  ${row(h.exact,'Alarmes no minuto exato','Permite avisar na hora marcada','exact')}
+  ${row(h.battery,'Sem economia de bateria','Evita que o sistema "adormeça" o app','battery')}
+  <div class="group">Dica para o seu celular${h.model?' · '+esc(h.model):''}</div>
+  <p style="font-size:13.5px;line-height:1.55;margin-bottom:10px">${esc(brandTip(h.brand))}</p>
+  <button class="btn g" onclick="Android.openSettings('app')">⚙️ Abrir configurações do app</button>
+  <button class="btn" style="margin-top:8px" onclick="testDelivery()">🧪 Testar entrega em 1 minuto</button>
+  <p style="color:var(--mut);font-size:12px;text-align:center;margin-top:10px">No teste, feche o app e espere: o aviso deve aparecer sozinho.</p>`)}
+function testDelivery(){askNotif();if(Android.timerAlarm)Android.timerAlarm(777099,Date.now()+60000,'🛡️ Teste de entrega','Os avisos chegam mesmo com o app fechado!');toast('⏱️ Feche o app: o aviso chega em 1 minuto')}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window._safeOpen&&hasModal())openSafe();_hc.t=0});
 
 if(!IS_AND){const nb=document.querySelector('nav [data-v=port]');if(nb)nb.style.display='none'}
 applyTheme();

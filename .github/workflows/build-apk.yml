@@ -9,7 +9,15 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v3
         with: { gradle-version: '8.7' }
+      - name: Preparar assinatura (se os segredos existirem)
+        env: { KS_B64: '${{ secrets.KEYSTORE_BASE64 }}' }
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/agenda.keystore"
+            echo "KEYSTORE_FILE=$RUNNER_TEMP/agenda.keystore" >> "$GITHUB_ENV"
+          fi
       - run: gradle assembleRelease
+        env: { KEYSTORE_PASSWORD: '${{ secrets.KEYSTORE_PASSWORD }}', KEY_ALIAS: '${{ secrets.KEY_ALIAS }}' }
       - uses: actions/upload-artifact@v4
         with: { name: AgendaGamer-apk, path: app/build/outputs/apk/release/*.apk }
   windows:

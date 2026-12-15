@@ -30,6 +30,23 @@ class Reminders {
         return PendingIntent.getBroadcast(c, id, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    static void set(AlarmManager am, long at, PendingIntent pi) {
+        try {
+            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        } catch (SecurityException e) {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        }
+    }
+
+    static void single(Context c, int id, long at, String title, String text) {
+        set((AlarmManager) c.getSystemService(Context.ALARM_SERVICE), at, pi(c, id, title, text));
+    }
+
+    static void cancel(Context c, int id) {
+        ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).cancel(pi(c, id, null, null));
+    }
+
     static void scheduleAll(Context c, String json) {
         SharedPreferences p = c.getSharedPreferences(PREFS, 0);
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
@@ -53,7 +70,7 @@ class Reminders {
                 long at = o.getLong("at");
                 if (at <= now + 1000) continue;
                 int id = o.getInt("id");
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi(c, id, o.getString("title"), o.getString("text")));
+                set(am, at, pi(c, id, o.getString("title"), o.getString("text")));
                 if (ids.length() > 0) ids.append(',');
                 ids.append(id);
             }

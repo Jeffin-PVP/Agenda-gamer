@@ -3,6 +3,7 @@ package com.agendagamer.app;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ContentValues;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -17,7 +18,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.CancellationSignal;
+import android.provider.MediaStore;
 import android.provider.OpenableColumns;
+import android.view.WindowManager;
 import android.view.View;
 import android.view.Window;
 import android.webkit.JavascriptInterface;
@@ -32,19 +35,27 @@ import androidx.core.content.FileProvider;
 
 import org.json.JSONObject;
 
+import java.io.BufferedInputStream;
+import java.io.BufferedOutputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
 
 public class MainActivity extends Activity {
-    private static final int REQ_PICK = 1, REQ_SAVE = 2, REQ_GALLERY = 3, REQ_CAMERA = 4, REQ_FILE = 5, REQ_NOTIF = 6;
+    private static final int REQ_PICK = 1, REQ_SAVE = 2, REQ_GALLERY = 3, REQ_CAMERA = 4, REQ_FILE = 5, REQ_NOTIF = 6, REQ_BKP_SAVE = 7, REQ_BKP_OPEN = 8, REQ_DL = 9;
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
-    private String pendingData, pendingTag;
+    private String pendingData, pendingTag, pendingBackup;
+    private File pendingDl;
     private Uri cameraUri;
     private File cameraFile;
 
@@ -206,6 +217,51 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void download(String rel, String name) { runOnUiThread(() -> doDownload(rel, name)); }
+
+        @JavascriptInterface
+        public void timerAlarm(int id, double at, String title, String text) { Reminders.single(MainActivity.this, id, (long) at, title, text); }
+
+        @JavascriptInterface
+        public void timerCancel(int id) { Reminders.cancel(MainActivity.this, id); }
+
+        @JavascriptInterface
+        public void keepAwake(boolean on) {
+            runOnUiThread(() -> {
+                if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
+        @JavascriptInterface
+        public void setWidgetData(String json) {
+            getSharedPreferences("widget", 0).edit().putString("data", json).apply();
+            AgendaWidget.refreshAll(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void exportBackup(String json, String name) {
+            pendingBackup = json;
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("application/zip");
+                i.putExtra(Intent.EXTRA_TITLE, name);
+                startActivityForResult(i, REQ_BKP_SAVE);
+            });
+        }
+
+        @JavascriptInterface
+        public void importBackup() {
+            runOnUiThread(() -> {
+                Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("*/*");
+                startActivityForResult(i, REQ_BKP_OPEN);
+            });
+        }
+
+        @JavascriptInterface
         public void setBars(String bg, String nav, boolean light) {
             runOnUiThread(() -> {
                 try {
@@ -298,6 +354,74 @@ public class MainActivity extends Activity {
         return new JSONObject().put("path", rel).put("name", name).put("mime", mime == null ? "" : mime);
     }
 
+    private void copy(InputStream in, OutputStream out) throws IOException {
+        byte[] buf = new byte[16384];
+        int n;
+        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+    }
+
+    private void doDownload(String rel, String name) {
+        File src = f(rel);
+        if (!src.exists()) { toast("Foto não encontrada neste aparelho"); return; }
+        if (Build.VERSION.SDK_INT >= 29) {
+            try {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                v.put(MediaStore.Images.Media.RELATIVE_PATH, "Pictures/Agenda Gamer");
+                Uri u = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                try (InputStream in = new FileInputStream(src); OutputStream out = getContentResolver().openOutputStream(u)) { copy(in, out); }
+                toast("Foto salva na galeria (Pictures/Agenda Gamer)");
+            } catch (Exception e) { toast("Erro ao baixar a foto"); }
+        } else {
+            pendingDl = src;
+            Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.setType("image/jpeg");
+            i.putExtra(Intent.EXTRA_TITLE, name);
+            startActivityForResult(i, REQ_DL);
+        }
+    }
+
+    private void writeZip(Uri uri, String json) throws IOException {
+        try (ZipOutputStream z = new ZipOutputStream(new BufferedOutputStream(getContentResolver().openOutputStream(uri)))) {
+            z.putNextEntry(new ZipEntry("dados.json"));
+            z.write(json.getBytes(StandardCharsets.UTF_8));
+            z.closeEntry();
+            for (String d : new String[]{"portfolio", "files"}) {
+                File[] fs = new File(getFilesDir(), d).listFiles();
+                if (fs == null) continue;
+                for (File x : fs) {
+                    if (!x.isFile()) continue;
+                    z.putNextEntry(new ZipEntry(d + "/" + x.getName()));
+                    try (InputStream in = new FileInputStream(x)) { copy(in, z); }
+                    z.closeEntry();
+                }
+            }
+        }
+    }
+
+    private String readZip(Uri uri) throws IOException {
+        String json = null;
+        try (ZipInputStream z = new ZipInputStream(new BufferedInputStream(getContentResolver().openInputStream(uri)))) {
+            ZipEntry e;
+            while ((e = z.getNextEntry()) != null) {
+                String n = e.getName();
+                if (n.equals("dados.json")) {
+                    ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                    copy(z, bo);
+                    json = bo.toString("UTF-8");
+                } else if (!e.isDirectory() && (n.startsWith("portfolio/") || n.startsWith("files/")) && !n.contains("..") && n.indexOf('/') == n.lastIndexOf('/')) {
+                    File dst = new File(getFilesDir(), n);
+                    dst.getParentFile().mkdirs();
+                    try (OutputStream out = new FileOutputStream(dst)) { copy(z, out); }
+                }
+            }
+        }
+        if (json == null) throw new IOException("sem dados.json");
+        return json;
+    }
+
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
@@ -313,6 +437,24 @@ public class MainActivity extends Activity {
                 toast("Erro ao salvar backup");
             }
             pendingData = null;
+        } else if (req == REQ_DL && uri != null && pendingDl != null) {
+            try (InputStream in = new FileInputStream(pendingDl); OutputStream out = getContentResolver().openOutputStream(uri)) {
+                copy(in, out);
+                toast("Foto salva!");
+            } catch (Exception e) { toast("Erro ao salvar a foto"); }
+            pendingDl = null;
+        } else if (req == REQ_BKP_SAVE && uri != null && pendingBackup != null) {
+            final String json = pendingBackup;
+            pendingBackup = null;
+            new Thread(() -> {
+                try { writeZip(uri, json); js("window.onBackupSaved&&onBackupSaved()"); }
+                catch (Exception e) { runOnUiThread(() -> toast("Erro ao salvar o backup")); }
+            }).start();
+        } else if (req == REQ_BKP_OPEN && uri != null) {
+            new Thread(() -> {
+                try { js("window.onBackupRestored&&onBackupRestored(" + JSONObject.quote(readZip(uri)) + ")"); }
+                catch (Exception e) { runOnUiThread(() -> toast("Backup inválido ou corrompido")); }
+            }).start();
         } else if (req == REQ_GALLERY || req == REQ_CAMERA || req == REQ_FILE) {
             final String tag = pendingTag;
             final Uri src = req == REQ_CAMERA ? (res == RESULT_OK ? cameraUri : null) : uri;

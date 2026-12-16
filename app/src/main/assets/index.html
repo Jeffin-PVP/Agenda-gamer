@@ -907,7 +907,7 @@ window.onAndroidBack=function(){if(hasModal()){closeModal();return true}if(ui.vi
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>60000&&store.get('pass'))lockApp()});
 
 /* atualizações */
-const APP_VER=(IS_AND&&Android.appVersion&&Android.appVersion())||'1.5';
+const APP_VER=(IS_AND&&Android.appVersion&&Android.appVersion())||'1.6';
 const REL_URL='https://github.com/Jeffin-PVP/agenda-gamer/releases/latest';
 const REL_API='https://api.github.com/repos/Jeffin-PVP/agenda-gamer/releases/latest';
 function U(){cfg.upd=Object.assign({auto:true,notify:true,last:0,latest:null},cfg.upd);return cfg.upd}
@@ -928,12 +928,6 @@ function updAfterUnlock(){
   if(IS_AND&&Android.takePendingUpdate&&Android.takePendingUpdate()){setTimeout(()=>{openUpd();updCheck(true)},400);return}
   if(U().auto&&Date.now()-U().last>6*3600e3)updCheck(true)}
 window.onNativeUpdate=()=>{if(document.getElementById('app').classList.contains('hidden'))return;if(IS_AND&&Android.takePendingUpdate)Android.takePendingUpdate();openUpd();updCheck(true)};
-window.onUpdateProgress=p=>{const b=document.getElementById('updBar'),t=document.getElementById('updTxt');if(b)b.style.width=p+'%';if(t)t.textContent='Baixando… '+p+'%'};
-window.onUpdateState=st=>{const t=document.getElementById('updTxt'),b=document.getElementById('updBtn');if(b)b.disabled=false;
-  const m={ready:'✅ Download pronto! Confirme a instalação na tela do Android.',perm:'Ative "Permitir desta fonte" na tela que abriu, volte e toque em instalar de novo.',error:'❌ Não consegui baixar. Verifique a internet e tente de novo.'};
-  if(t)t.textContent=m[st]||'';if(st==='error')toast('Falha no download')};
-function updInstall(){const l=U().latest;if(!l||!l.apk)return;const b=document.getElementById('updBtn');if(b)b.disabled=true;
-  const t=document.getElementById('updTxt');if(t)t.textContent='Preparando…';Android.installUpdate(l.apk)}
 function updSet(k,v){U()[k]=v;saveCfg();if(k==='notify'&&IS_AND&&Android.setUpdateNotify)Android.setUpdateNotify(v)}
 function openUpd(){window._updOpen=true;window._onClose=()=>{window._updOpen=false};
   const u=U(),nv=updNewer(),l=u.latest;
@@ -942,15 +936,12 @@ function openUpd(){window._updOpen=true;window._onClose=()=>{window._updOpen=fal
     <div style="font-size:12px;color:var(--mut);margin-top:2px">${u.last?'Última verificação: '+new Date(u.last).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Ainda não verificado'}</div></div>
   ${nv?`<div class="ucard" style="border-color:var(--pur);margin-bottom:12px"><b>🎉 Versão ${esc(nv.tag.replace(/^v/,''))} disponível</b>
       <div style="white-space:pre-wrap;font-size:13px;color:var(--mut);margin:8px 0;max-height:190px;overflow:auto;line-height:1.5">${esc(nv.notes||'Sem notas desta versão.')}</div>
-      ${IS_AND&&nv.apk?`<div style="height:8px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:6px"><div id="updBar" style="height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#3b82f6)"></div></div>
-      <div id="updTxt" style="font-size:12px;color:var(--mut);margin-bottom:8px;min-height:16px"></div>
-      <button class="btn" id="updBtn" onclick="updInstall()">⬇️ Baixar e instalar</button>`
-      :`<button class="btn" onclick="openLink(REL_URL)">Abrir página de download</button>`}</div>`
+      ${nv.apk?`<button class="btn" onclick="openLink('${nv.apk}')">⬇️ Baixar nova versão</button>`:`<button class="btn" onclick="openLink(REL_URL)">Abrir página de download</button>`}</div>`
    :(l?`<div class="ucard" style="margin-bottom:12px;text-align:center">✅ Você está com a versão mais recente.</div>`:'')}
   <button class="btn g" onclick="updCheck(false)">🔍 Verificar agora</button>
   <div class="sw" style="margin-top:12px"><span>Verificar ao abrir o app</span><input type="checkbox" ${u.auto?'checked':''} onchange="updSet('auto',this.checked)"></div>
   ${IS_AND?`<div class="sw"><span>Avisar por notificação</span><input type="checkbox" ${u.notify?'checked':''} onchange="updSet('notify',this.checked)"></div>`:''}
-  <p style="color:var(--mut);font-size:12px;line-height:1.5;margin-top:10px">Suas tarefas, notas e fotos continuam no aparelho ao atualizar. Se o Android pedir, permita instalar apps desta fonte.</p>
+  <p style="color:var(--mut);font-size:12px;line-height:1.5;margin-top:10px">Suas tarefas, notas e fotos continuam no aparelho ao atualizar. Ao baixar, abra o arquivo e toque em Instalar: a nova versão entra por cima.</p>
   <button class="btn g" style="margin-top:6px" onclick="openLink(REL_URL)">🌐 Ver todas as versões</button>`)}
 
 const MARK=`<defs><linearGradient id="@c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#2563eb"/></linearGradient><linearGradient id="@s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient><filter id="@sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0b0820" flood-opacity=".45"/></filter></defs><g filter="url(#@sh)"><rect x="6" y="24" width="88" height="68" rx="14" fill="#ffffff"/><path d="M6 38a14 14 0 0 1 14-14h60a14 14 0 0 1 14 14v6H6z" fill="#1e1b4b"/><rect x="26" y="12" width="9" height="20" rx="4.5" fill="#ffffff" stroke="#1e1b4b" stroke-width="3"/><rect x="65" y="12" width="9" height="20" rx="4.5" fill="#ffffff" stroke="#1e1b4b" stroke-width="3"/><path d="M25 67l13 13 28-30" fill="none" stroke="url(#@c)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g><g filter="url(#@sh)"><path d="M86 52l5.2 11.3 12.3 1.5-9.1 8.3 2.5 12.2L86 79l-10.9 6.3 2.5-12.2-9.1-8.3 12.3-1.5z" fill="url(#@s)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/></g>`;

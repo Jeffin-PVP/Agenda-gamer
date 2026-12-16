@@ -361,48 +361,6 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void installUpdate(final String url) {
-            if (url == null || !url.startsWith(UpdateCheck.DL_PREFIX) || !url.endsWith(".apk")) { js("window.onUpdateState&&onUpdateState('error')"); return; }
-            if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
-                runOnUiThread(() -> startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()))));
-                js("window.onUpdateState&&onUpdateState('perm')");
-                return;
-            }
-            new Thread(() -> {
-                try {
-                    File dir = new File(getCacheDir(), "updates");
-                    dir.mkdirs();
-                    File out = new File(dir, "AgendaGamer.apk");
-                    java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
-                    h.setConnectTimeout(20000);
-                    h.setReadTimeout(30000);
-                    h.setInstanceFollowRedirects(true);
-                    h.setRequestProperty("User-Agent", "AgendaGamer");
-                    if (h.getResponseCode() != 200) throw new Exception("HTTP " + h.getResponseCode());
-                    long total = h.getContentLengthLong(), got = 0;
-                    int last = -1;
-                    try (java.io.InputStream in = h.getInputStream(); java.io.FileOutputStream fo = new java.io.FileOutputStream(out)) {
-                        byte[] buf = new byte[32768];
-                        int n;
-                        while ((n = in.read(buf)) > 0) {
-                            fo.write(buf, 0, n);
-                            got += n;
-                            int pct = total > 0 ? (int) (got * 100 / total) : 0;
-                            if (pct != last) { last = pct; js("window.onUpdateProgress&&onUpdateProgress(" + pct + ")"); }
-                        }
-                    }
-                    Uri u = androidx.core.content.FileProvider.getUriForFile(MainActivity.this, getPackageName() + ".fileprovider", out);
-                    Intent i = new Intent(Intent.ACTION_VIEW).setDataAndType(u, "application/vnd.android.package-archive")
-                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                    runOnUiThread(() -> startActivity(i));
-                    js("window.onUpdateState&&onUpdateState('ready')");
-                } catch (Exception e) {
-                    js("window.onUpdateState&&onUpdateState('error')");
-                }
-            }).start();
-        }
-
-        @JavascriptInterface
         public void openSettings(String kind) {
             runOnUiThread(() -> {
                 Uri pkg = Uri.parse("package:" + getPackageName());

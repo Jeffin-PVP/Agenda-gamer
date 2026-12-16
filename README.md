@@ -10,7 +10,7 @@ Agenda escolar com tema gamer (roxo e azul): tarefas, provas com contagem regres
 3. Se o Play Protect avisar, toque em **Instalar mesmo assim**. É normal: o app não vem da Play Store.
 4. Abra o app e crie uma senha de 4 dígitos.
 
-Depois de instalado, o próprio app avisa quando sair versão nova (⚙️ **Mais > Atualizações**).
+Depois de instalado, o app avisa quando sair versão nova (**Mais > Atualizações**). Para atualizar, baixe o APK de novo e instale por cima.
 
 ## 💻 Windows
 [Instalador](https://github.com/Jeffin-PVP/agenda-gamer/releases/latest/download/AgendaGamer-Setup.exe) ou [versão portátil](https://github.com/Jeffin-PVP/agenda-gamer/releases/latest/download/AgendaGamer-portatil.exe). Se o Windows mostrar o aviso azul, clique em **Mais informações > Executar assim mesmo**.

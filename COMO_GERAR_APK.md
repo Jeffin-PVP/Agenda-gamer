@@ -15,6 +15,9 @@
 A interface inteira está em app/src/main/assets/index.html.
 Você pode abrir esse arquivo no navegador do PC para testar antes de gerar o APK.
 
+## Releases e atualização
+Cada push na `main` publica uma Release (tag vVERSÃO, lida de `versionName`). Aumente `versionCode` e `versionName` em `app/build.gradle` a cada versão nova. O link fixo do APK está no README.
+
 ## Versão Windows
 O mesmo workflow gera também o artifact **AgendaGamer-windows**, com:
 - `Agenda Gamer Setup 1.1.0.exe` (instalador)

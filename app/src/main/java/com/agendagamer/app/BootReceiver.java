@@ -8,6 +8,7 @@ public class BootReceiver extends BroadcastReceiver {
     @Override
     public void onReceive(Context c, Intent i) {
         AutoBackup.schedule(c);
+        UpdateCheck.schedule(c);
         Reminders.apply(c, c.getSharedPreferences(Reminders.PREFS, 0).getString("list", "[]"));
     }
 }

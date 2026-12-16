@@ -1,5 +1,7 @@
 name: Gerar APK e EXE
 on: [push, workflow_dispatch]
+permissions:
+  contents: write
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -36,3 +38,27 @@ jobs:
           npx electron-builder --win --publish never
       - uses: actions/upload-artifact@v4
         with: { name: AgendaGamer-windows, path: desktop/dist/*.exe }
+  release:
+    needs: [android, windows]
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dist }
+      - name: Publicar release
+        env: { GH_TOKEN: '${{ secrets.GITHUB_TOKEN }}' }
+        run: |
+          VER=$(grep -oP 'versionName "\K[^"]+' app/build.gradle)
+          TAG="v$VER"
+          mkdir out
+          cp dist/AgendaGamer-apk/*.apk out/AgendaGamer.apk
+          cp dist/AgendaGamer-windows/*Setup*.exe out/AgendaGamer-Setup.exe
+          cp "dist/AgendaGamer-windows/AgendaGamer-portatil.exe" out/AgendaGamer-portatil.exe 2>/dev/null || \
+            cp $(ls dist/AgendaGamer-windows/*.exe | grep -vi setup | head -1) out/AgendaGamer-portatil.exe
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/* --clobber
+            gh release edit "$TAG" --notes-file RELEASE_NOTES.md --latest
+          else
+            gh release create "$TAG" out/* --title "Agenda Gamer $VER" --notes-file RELEASE_NOTES.md --latest --target "$GITHUB_SHA"
+          fi

@@ -31,7 +31,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* LOCK */
 #lock{min-height:100%;display:flex;align-items:center;justify-content:center;padding:24px}
 .lockbox{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px 22px;text-align:center;box-shadow:var(--glow)}
-.logo{font-size:44px;margin-bottom:6px}
+.logo{margin-bottom:6px;display:flex;justify-content:center}
 .lockbox h1{font-size:24px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;letter-spacing:1px}
 .lockbox p{color:var(--mut);font-size:14px;margin:6px 0 18px}
 .pinrow{display:flex;justify-content:center;gap:10px;margin-bottom:18px}
@@ -175,6 +175,7 @@ nav button.on span{filter:drop-shadow(0 0 6px var(--pur))}
 .avs span.on{border-color:var(--pur);box-shadow:var(--glow)}
 .biobtn{margin-top:14px;width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card2);cursor:pointer;font-size:15px}
 /* v1.3 */
+.ucard{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px}
 .banner{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pur);border-radius:12px;padding:10px 12px;margin-bottom:8px;font-size:13.5px;cursor:pointer}
 .banner.hot{border-left-color:var(--bad);box-shadow:0 0 12px rgba(239,68,68,.25)}
 .back{background:none;border:none;color:var(--mut);font-size:14px;padding:4px 0 10px;cursor:pointer}
@@ -203,7 +204,7 @@ nav button.on span{filter:drop-shadow(0 0 6px var(--pur))}
 <!-- LOCK SCREEN -->
 <section id="lock">
   <div class="lockbox" id="lockbox">
-    <div class="logo">🎮</div>
+    <div class="logo" id="logoBig"></div>
     <h1>AGENDA GAMER</h1>
     <p id="lockTxt">Digite sua senha</p>
     <div class="pinrow" id="pinrow"></div>
@@ -217,7 +218,7 @@ nav button.on span{filter:drop-shadow(0 0 6px var(--pur))}
 <section id="app" class="hidden">
   <header>
     <div class="hrow">
-      <div class="brand">🎮 <b>AGENDA</b> GAMER</div>
+      <div class="brand"><span id="logoSm" style="display:inline-block;vertical-align:-6px;margin-right:4px"></span><b>AGENDA</b> GAMER</div>
       <div style="display:flex;gap:8px">
         <button class="icobtn" onclick="lockApp()" title="Bloquear">🔒</button>
         <button class="icobtn" onclick="openMenu()" title="Menu">⚙️</button>
@@ -294,7 +295,7 @@ function submitPin(){
   if(hash(saltKey()+pin)===store.get('pass')){store.set('tries',{n:0,until:0});unlock()}
   else{tries.n++;if(tries.n>=5){tries.until=Date.now()+30000;tries.n=0}store.set('tries',tries);failLock(tries.until>Date.now()?'Muitas tentativas. Aguarde 30s':'Senha incorreta')}
 }
-function unlock(){document.getElementById('lock').classList.add('hidden');document.getElementById('app').classList.remove('hidden');render();syncNow(true);schedSoon()}
+function unlock(){document.getElementById('lock').classList.add('hidden');document.getElementById('app').classList.remove('hidden');render();syncNow(true);schedSoon();updAfterUnlock()}
 function lockApp(){closeModal();document.getElementById('app').classList.add('hidden');document.getElementById('lock').classList.remove('hidden');initLock()}
 
 /* ========== DATES ========== */
@@ -473,7 +474,7 @@ function openMenu(){modal(`<h2>⚙️ Configurações<button class="icobtn" oncl
   <div class="it" onclick="document.getElementById('importFile').click()"><span>📥</span>Importar backup</div>
   <div class="it" onclick="clearDone()"><span>🧹</span>Apagar tarefas concluídas</div>
   <div class="it" onclick="resetAll()" style="border-color:var(--bad);color:var(--bad)"><span>💣</span>Apagar tudo e redefinir</div></div>
-  <p style="text-align:center;color:var(--mut);font-size:12px;margin-top:10px">Agenda Gamer v1.4 · dados salvos só neste aparelho</p>`)}
+  <p style="text-align:center;color:var(--mut);font-size:12px;margin-top:10px">Agenda Gamer v${APP_VER} · dados salvos só neste aparelho</p>`)}
 function changePass(){modal(`<h2>🔑 Trocar senha<button class="icobtn" onclick="closeModal()">✕</button></h2>
   <div class="f"><label>Senha atual</label><input id="p0" type="password" inputmode="numeric" maxlength="4"></div>
   <div class="f"><label>Nova senha (4 dígitos)</label><input id="p1" type="password" inputmode="numeric" maxlength="4"></div>
@@ -561,7 +562,8 @@ function openLook(){modal(`<h2>🎨 Aparência e perfil<button class="icobtn" on
   <div class="f"><label>Seu nome</label><input maxlength="20" value="${esc(cfg.name)}" oninput="cfg.name=this.value.trim()||'Player';saveCfg()"></div>
   <div class="f"><label>Avatar</label><div class="avs">${AVS.map(a=>`<span class="${a===cfg.avatar?'on':''}" onclick="cfg.avatar='${a}';saveCfg();openLook();render()">${a}</span>`).join('')}</div></div>
   <div class="f"><label>Tema</label><div class="themes">${Object.entries(THEMES).map(([k,[n,a,b]])=>`<div class="th ${k===cfg.theme?'on':''}" onclick="setTheme('${k}')"><i style="background:linear-gradient(135deg,${a},${b})"></i>${n}</div>`).join('')}</div></div>`)}
-function menuExtra(){return `<div class="it" onclick="openLook()"><span>🎨</span>Aparência e perfil</div>`
+function menuExtra(){return `<div class="it" onclick="openUpd()"><span>⬆️</span>Atualizações<small style="margin-left:auto;color:var(--mut)">${updNewer()?'🔴 nova versão':'v'+APP_VER}</small></div>`
+  +`<div class="it" onclick="openLook()"><span>🎨</span>Aparência e perfil</div>`
   +(IS_AND?`<div class="it" onclick="openRem()"><span>🔔</span>Lembretes e notificações</div>`:'')
   +(bioOK()?`<div class="it" onclick="toggleBio()"><span>👆</span>Biometria<small style="margin-left:auto;color:var(--mut)">${cfg.bio?'✅ ligada':'desligada'}</small></div>`:'')
   +(IS_AND?`<div class="it" onclick="backupZip()"><span>📦</span>Backup completo com fotos<small style="margin-left:auto;color:var(--mut)">${cfg.lastBackup?'último: '+new Date(cfg.lastBackup).toLocaleDateString('pt-BR'):'nunca feito'}</small></div><div class="it" onclick="restoreZip()"><span>📥</span>Restaurar backup completo</div><div class="it" onclick="openAuto()"><span>🔄</span>Backup automático semanal<small style="margin-left:auto;color:var(--mut)">${cfg.auto.on?'✅ ligado':'desligado'}</small></div><div class="it" onclick="openSafe()"><span>🛡️</span>Modo não perder nada</div>`:'')}
@@ -671,7 +673,7 @@ const dleft=n=>n===0?'hoje':n===1?'amanhã':'em '+n+' dias';
 /* avisos no topo da lista */
 function nextExam(){return tasks.filter(t=>t.type==='prova'&&!t.done&&t.due&&dayDiff(t.due)>=0).sort(byDue)[0]}
 function classNow(){const d=new Date().getDay(),n=nowHM();const c=schedule.filter(x=>x.day===d&&x.end>n).sort((a,b)=>a.start<b.start?-1:1)[0];return c?{c,now:c.start<=n}:null}
-function bannersHTML(){let h='';const e=nextExam(),k=classNow();
+function bannersHTML(){let h='';const nv=updNewer();if(nv)h+=`<div class="banner hot" onclick="openUpd()">⬆️ Nova versão ${esc(nv.tag.replace(/^v/,''))} disponível. Toque para atualizar</div>`;const e=nextExam(),k=classNow();
   if(k){const s=subjOf(k.c.subject);h+=`<div class="banner" onclick="go('sched')">📚 ${k.now?'<b>Agora</b>':'Próxima aula'}: ${esc(s?s.name:'Aula')} · ${k.c.start}–${k.c.end}${k.c.room?' · sala '+esc(k.c.room):''}</div>`}
   if(IS_AND){const hc=healthC(),crit=hc.notif===false||hc.channel===false||hc.exact===false;
     if(crit)h+=`<div class="banner hot" onclick="openSafe()">🛡️ Seus lembretes podem não chegar. Toque para ajustar</div>`;
@@ -904,6 +906,56 @@ window.onAndroidBack=function(){if(hasModal()){closeModal();return true}if(ui.vi
 /* Bloqueia ao sair do app por mais de 1 minuto */
 let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now();else if(hiddenAt&&Date.now()-hiddenAt>60000&&store.get('pass'))lockApp()});
 
+/* atualizações */
+const APP_VER=(IS_AND&&Android.appVersion&&Android.appVersion())||'1.5';
+const REL_URL='https://github.com/Jeffin-PVP/agenda-gamer/releases/latest';
+const REL_API='https://api.github.com/repos/Jeffin-PVP/agenda-gamer/releases/latest';
+function U(){cfg.upd=Object.assign({auto:true,notify:true,last:0,latest:null},cfg.upd);return cfg.upd}
+function verNewer(a,b){const x=String(a).replace(/[^0-9.]/g,'').split('.').map(Number),y=String(b).replace(/[^0-9.]/g,'').split('.').map(Number);
+  for(let i=0;i<Math.max(x.length,y.length);i++){const p=x[i]||0,q=y[i]||0;if(p!==q)return p>q}return false}
+function updNewer(){const l=U().latest;return l&&verNewer(l.tag,APP_VER)?l:null}
+async function updCheck(silent){
+  try{const r=await fetch(REL_API,{headers:{Accept:'application/vnd.github+json'}});if(!r.ok)throw 0;const o=await r.json();
+    const as=o.assets||[],apk=as.find(a=>/\.apk$/i.test(a.name));
+    U().latest={tag:o.tag_name||'',notes:String(o.body||'').slice(0,1800),apk:apk?apk.browser_download_url:'',date:o.published_at||''};
+    U().last=Date.now();saveCfg();
+    if(!silent){window._updOpen&&openUpd();toast(updNewer()?'⬆️ Nova versão encontrada!':'✅ Você já está na versão mais recente')}
+    else if(updNewer()&&!hasModal())render();
+    return true}
+  catch(e){if(!silent)toast('Sem conexão com o GitHub. Tente de novo');return false}}
+function updAfterUnlock(){
+  if(IS_AND&&Android.setUpdateNotify)Android.setUpdateNotify(!!U().notify);
+  if(IS_AND&&Android.takePendingUpdate&&Android.takePendingUpdate()){setTimeout(()=>{openUpd();updCheck(true)},400);return}
+  if(U().auto&&Date.now()-U().last>6*3600e3)updCheck(true)}
+window.onNativeUpdate=()=>{if(document.getElementById('app').classList.contains('hidden'))return;if(IS_AND&&Android.takePendingUpdate)Android.takePendingUpdate();openUpd();updCheck(true)};
+window.onUpdateProgress=p=>{const b=document.getElementById('updBar'),t=document.getElementById('updTxt');if(b)b.style.width=p+'%';if(t)t.textContent='Baixando… '+p+'%'};
+window.onUpdateState=st=>{const t=document.getElementById('updTxt'),b=document.getElementById('updBtn');if(b)b.disabled=false;
+  const m={ready:'✅ Download pronto! Confirme a instalação na tela do Android.',perm:'Ative "Permitir desta fonte" na tela que abriu, volte e toque em instalar de novo.',error:'❌ Não consegui baixar. Verifique a internet e tente de novo.'};
+  if(t)t.textContent=m[st]||'';if(st==='error')toast('Falha no download')};
+function updInstall(){const l=U().latest;if(!l||!l.apk)return;const b=document.getElementById('updBtn');if(b)b.disabled=true;
+  const t=document.getElementById('updTxt');if(t)t.textContent='Preparando…';Android.installUpdate(l.apk)}
+function updSet(k,v){U()[k]=v;saveCfg();if(k==='notify'&&IS_AND&&Android.setUpdateNotify)Android.setUpdateNotify(v)}
+function openUpd(){window._updOpen=true;window._onClose=()=>{window._updOpen=false};
+  const u=U(),nv=updNewer(),l=u.latest;
+  modal(`<h2>⬆️ Atualizações<button class="icobtn" onclick="closeModal()">✕</button></h2>
+  <div style="text-align:center;margin:6px 0 12px"><div style="font-size:13px;color:var(--mut)">Versão instalada</div><div style="font-size:26px;font-weight:800">v${esc(APP_VER)}</div>
+    <div style="font-size:12px;color:var(--mut);margin-top:2px">${u.last?'Última verificação: '+new Date(u.last).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Ainda não verificado'}</div></div>
+  ${nv?`<div class="ucard" style="border-color:var(--pur);margin-bottom:12px"><b>🎉 Versão ${esc(nv.tag.replace(/^v/,''))} disponível</b>
+      <div style="white-space:pre-wrap;font-size:13px;color:var(--mut);margin:8px 0;max-height:190px;overflow:auto;line-height:1.5">${esc(nv.notes||'Sem notas desta versão.')}</div>
+      ${IS_AND&&nv.apk?`<div style="height:8px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden;margin-bottom:6px"><div id="updBar" style="height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#3b82f6)"></div></div>
+      <div id="updTxt" style="font-size:12px;color:var(--mut);margin-bottom:8px;min-height:16px"></div>
+      <button class="btn" id="updBtn" onclick="updInstall()">⬇️ Baixar e instalar</button>`
+      :`<button class="btn" onclick="openLink(REL_URL)">Abrir página de download</button>`}</div>`
+   :(l?`<div class="ucard" style="margin-bottom:12px;text-align:center">✅ Você está com a versão mais recente.</div>`:'')}
+  <button class="btn g" onclick="updCheck(false)">🔍 Verificar agora</button>
+  <div class="sw" style="margin-top:12px"><span>Verificar ao abrir o app</span><input type="checkbox" ${u.auto?'checked':''} onchange="updSet('auto',this.checked)"></div>
+  ${IS_AND?`<div class="sw"><span>Avisar por notificação</span><input type="checkbox" ${u.notify?'checked':''} onchange="updSet('notify',this.checked)"></div>`:''}
+  <p style="color:var(--mut);font-size:12px;line-height:1.5;margin-top:10px">Suas tarefas, notas e fotos continuam no aparelho ao atualizar. Se o Android pedir, permita instalar apps desta fonte.</p>
+  <button class="btn g" style="margin-top:6px" onclick="openLink(REL_URL)">🌐 Ver todas as versões</button>`)}
+
+const MARK=`<defs><linearGradient id="@c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c3aed"/><stop offset="1" stop-color="#2563eb"/></linearGradient><linearGradient id="@s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient><filter id="@sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0b0820" flood-opacity=".45"/></filter></defs><g filter="url(#@sh)"><rect x="6" y="24" width="88" height="68" rx="14" fill="#ffffff"/><path d="M6 38a14 14 0 0 1 14-14h60a14 14 0 0 1 14 14v6H6z" fill="#1e1b4b"/><rect x="26" y="12" width="9" height="20" rx="4.5" fill="#ffffff" stroke="#1e1b4b" stroke-width="3"/><rect x="65" y="12" width="9" height="20" rx="4.5" fill="#ffffff" stroke="#1e1b4b" stroke-width="3"/><path d="M25 67l13 13 28-30" fill="none" stroke="url(#@c)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/></g><g filter="url(#@sh)"><path d="M86 52l5.2 11.3 12.3 1.5-9.1 8.3 2.5 12.2L86 79l-10.9 6.3 2.5-12.2-9.1-8.3 12.3-1.5z" fill="url(#@s)" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/></g>`;
+const logoSVG=(id,w)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-6 6 112 94" width="${w}" height="${Math.round(w*94/112)}">${MARK.replace(/@/g,id)}</svg>`;
+document.getElementById('logoBig').innerHTML=logoSVG('lb',84);document.getElementById('logoSm').innerHTML=logoSVG('ls',30);
 initLock();
 </script>
 </body>

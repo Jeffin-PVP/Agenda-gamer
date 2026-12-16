@@ -78,10 +78,13 @@ class Reminders {
         p.edit().putString("ids", ids.toString()).apply();
     }
 
-    static void show(Context c, int id, String title, String text) {
+    static void show(Context c, int id, String title, String text) { show(c, id, title, text, false); }
+
+    static void show(Context c, int id, String title, String text, boolean update) {
         ensureChannel(c);
         Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-        PendingIntent pi = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        if (update) open.putExtra("update", true);
+        PendingIntent pi = PendingIntent.getActivity(c, update ? 1 : 0, open, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
         b.setSmallIcon(R.drawable.ic_notif).setContentTitle(title).setContentText(text)
                 .setStyle(new Notification.BigTextStyle().bigText(text))
